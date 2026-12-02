@@ -45,3 +45,12 @@
   reference:
     - {tool: sql_query, args: {query: "SELECT COUNT(*) AS n FROM customers WHERE tier = 'gold'"}}
     - {tool: finish, args: {answer: "We have 2 gold-tier customers."}}
+
+- id: L06
+  category: lookup
+  instruction: Which of our products is out of stock?
+  checks:
+    - {kind: answer_contains, all: ["LED Work Light"]}
+  reference:
+    - {tool: sql_query, args: {query: "SELECT name FROM products WHERE stock = 0"}}
+    - {tool: finish, args: {answer: "The LED Work Light is out of stock."}}
