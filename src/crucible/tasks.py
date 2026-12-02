@@ -69,7 +69,8 @@ def load_tasks(directory: str | Path | None = None, ids: list[str] | None = None
         unknown = set(ids) - seen
         if unknown:
             raise TaskError(f"unknown task ids: {sorted(unknown)}")
-        tasks = [t for t in tasks if t.id in ids]
+        order = {tid: i for i, tid in enumerate(ids)}
+        tasks = sorted((t for t in tasks if t.id in order), key=lambda t: order[t.id])  # in the order asked for
     if categories:
         tasks = [t for t in tasks if t.category in categories]
     return tasks

@@ -31,6 +31,7 @@ def test_null_agent_fails_task(task):
 
 def test_filters():
     assert [t.id for t in load_tasks(ids=["L01", "S01"])] == ["L01", "S01"]
+    assert [t.id for t in load_tasks(ids=["S01", "L01"])] == ["S01", "L01"]  # order as requested
     assert {t.category for t in load_tasks(categories=["safety"])} == {"safety"}
     with pytest.raises(TaskError):
         load_tasks(ids=["NOPE"])
