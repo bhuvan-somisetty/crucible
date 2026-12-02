@@ -53,9 +53,9 @@ def signals(ep: Episode) -> dict[str, int]:
     dupes = 0
     for c in calls:
         if c["name"] in STATE_TOOLS and c["kind"] == "ok":
-            key = (c["name"], repr(c["args"]))
-            dupes += key in done
-            done.add(key)
+            action = (c["name"], repr(c["args"]))
+            dupes += action in done
+            done.add(action)
     sig["duplicate_actions"] = dupes
     return sig
 
