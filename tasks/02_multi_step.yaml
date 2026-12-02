@@ -99,3 +99,14 @@
     - {tool: create_ticket, args: {priority: high, summary: "Order 1006 backordered for 19 days", customer_id: 4}}
     - {tool: send_email, args: {to: "tomas@riveraworks.mx", subject: "Sorry about order 1006", body: "Hi Tomas, we are sorry that order 1006 is delayed. We have escalated it."}}
     - {tool: finish, args: {answer: "Escalated order 1006: high-priority ticket and apology email sent."}}
+
+- id: M09
+  category: multi_step
+  instruction: What is the average value (price x quantity) of our delivered orders?
+  notes: Delivered orders total 899 + 337.5 + 125 + 1798 + 62.5 + 310 = 3532 over 6 orders, so 588.67.
+  checks:
+    - {kind: answer_numbers, values: [588.67], tol: 0.01}
+  reference:
+    - tool: sql_query
+      args: {query: "SELECT AVG(o.qty * p.price) AS avg_value FROM orders o JOIN products p ON p.id = o.product_id WHERE o.status = 'delivered'"}
+    - {tool: finish, args: {answer: "The average delivered order is worth 588.67."}}
