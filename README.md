@@ -348,6 +348,16 @@ results/        published runs with full records
 tests/          242 tests
 ```
 
+## ✦ Documentation
+
+| Guide | What it covers |
+|---|---|
+| [Architecture](docs/architecture.md) | how one episode flows through the code, module by module, and the design decisions |
+| [Reading results](docs/reading-results.md) | what the pass rate, intervals, failure modes and signals mean, and where to look in a run |
+| [Writing tasks](docs/writing-tasks.md) | the task format, every check kind, and the rules a task must pass |
+| [Contributing](CONTRIBUTING.md) | setting up, the checks to run before a pull request |
+| [Changelog](CHANGELOG.md) | what changed in each release |
+
 ## ✦ Limitations and next steps
 
 - 47 tasks in one pretend company is small, so intervals are wide; that is why every rate shows one.
