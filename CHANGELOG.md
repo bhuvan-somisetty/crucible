@@ -15,6 +15,8 @@ All notable changes to Crucible. Versions follow [Semantic Versioning](https://s
   `max_tickets`, applied to M10 and M11. The published runs were regraded: neither model
   duplicated an action, and no outcome changed.
 - Files written by the agent are recorded in each episode's final state.
+- Run cost: `crucible report` and `crucible compare` take `--price-in` and `--price-out` (USD per
+  million tokens) and show the cost and the cost per passed task. Prices are never hardcoded.
 - When a provider asks for a long wait (for example a daily token limit), the run now stops
   cleanly: finished episodes stay saved, the interrupted one is not counted as a failure, and
   `crucible run` exits with code 3 and prints the `--run-id` to resume with.
