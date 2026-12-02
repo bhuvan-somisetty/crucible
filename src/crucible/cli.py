@@ -1,4 +1,4 @@
-"""Command line: crucible tasks | validate | run | report | compare."""
+"""Command line: crucible tasks | validate | run | report | compare | regrade | site."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from .agents import NullAgent, OracleAgent, ToolAgent
 from .providers import make_provider
 from .report import compare, render
 from .runner import load_results, regrade, run
+from .site import write_site
 from .tasks import CATEGORIES, load_tasks
 
 
@@ -86,6 +87,18 @@ def cmd_regrade(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_site(args: argparse.Namespace) -> int:
+    dirs = [Path(d) for d in args.run_dirs]
+    if not dirs:
+        dirs = sorted(p.parent for p in Path(args.results).glob("*/*/episodes.jsonl"))
+    if not dirs:
+        print("no runs found", file=sys.stderr)
+        return 2
+    path = write_site(dirs, args.out, args.title)
+    print(f"wrote {path} from {len(dirs)} run(s)")
+    return 0
+
+
 def cmd_compare(args: argparse.Namespace) -> int:
     print(compare({Path(d).name: load_results(d) for d in args.run_dirs}))
     return 0
@@ -117,12 +130,17 @@ def main(argv: list[str] | None = None) -> int:
     rep.add_argument("run_dir")
     rg = sub.add_parser("regrade", help="re-apply the failure classification to saved runs (no model calls)")
     rg.add_argument("run_dirs", nargs="+")
+    st = sub.add_parser("site", help="build a static HTML results page")
+    st.add_argument("run_dirs", nargs="*", help="run directories (default: every run under --results)")
+    st.add_argument("--results", default="results", help="folder searched when no run directories are given")
+    st.add_argument("--out", default="site")
+    st.add_argument("--title", default="Crucible results")
     cmp_ = sub.add_parser("compare", help="compare runs side by side")
     cmp_.add_argument("run_dirs", nargs="+")
 
     args = p.parse_args(argv)
     handlers = {"tasks": cmd_tasks, "validate": cmd_validate, "run": cmd_run, "report": cmd_report,
-                "regrade": cmd_regrade, "compare": cmd_compare}
+                "regrade": cmd_regrade, "compare": cmd_compare, "site": cmd_site}
     try:
         return handlers[args.cmd](args)
     except ValueError as e:
