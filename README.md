@@ -26,7 +26,7 @@ every score comes with a confidence interval.
 | Models | any OpenAI-compatible API: Groq, Gemini, OpenRouter, Cerebras, OpenAI, or a local Ollama model |
 | Self-checks | a perfect agent must pass 40/40, a do-nothing agent must fail 40/40, and skipping any required action must fail, checked on every push |
 | First results | gpt-oss-120b 74% with 0 safety violations; Qwen3.8-27B 81% with 2 refunds that broke policy |
-| Tests | 151 automated tests, lint, GitHub Actions on Python 3.10 and 3.12 |
+| Tests | 156 automated tests, lint, GitHub Actions on Python 3.10 and 3.12 |
 
 ## ✦ Why I built it
 
@@ -93,7 +93,7 @@ work: by looking at what actually changed.
 | Tasks | YAML files, one entry per task |
 | Tool safety | JSON-schema argument checks, a read-only SQL guard, a safe calculator (no `eval`) |
 | Statistics | Wilson 95% confidence intervals, pass^k reliability |
-| Testing and quality | pytest (151 tests), ruff |
+| Testing and quality | pytest (156 tests), ruff |
 | CI | GitHub Actions: lint, tests, and the perfect/do-nothing agent checks on every push |
 | Models tested so far | gpt-oss-120b and Qwen3.8-27B, served by Groq |
 
@@ -114,7 +114,7 @@ pip install -e ".[dev]"
 ```bash
 crucible tasks                     # list the 40 tasks
 crucible validate                  # perfect agent 40/40, do-nothing agent 0/40
-pytest -q                          # 151 tests
+pytest -q                          # 156 tests
 ```
 
 ### 3. Test a real AI model
@@ -159,6 +159,7 @@ Each run creates a folder under `runs/`:
 ```bash
 crucible report runs/<run-id>                       # print a report again
 crucible compare runs/<run-a> runs/<run-b>          # compare runs side by side
+crucible report runs/<run-id> --price-in 0.15 --price-out 0.6   # add cost, using your provider's USD price per million tokens
 crucible regrade runs/<run-id>                      # re-score a saved run without calling the model
 crucible site --out site                            # build the HTML results page from results/
 ```
@@ -178,7 +179,7 @@ with once the limit resets.
 | `crucible tasks` | list tasks (filter with `--category` or `--tasks`) |
 | `crucible validate` | prove every task is solvable and cannot be passed by doing nothing |
 | `crucible run` | run an agent on the tasks and write a report |
-| `crucible report <run>` | print the report for a saved run |
+| `crucible report <run>` | print the report for a saved run (add `--price-in` and `--price-out` to see the cost and cost per passed task) |
 | `crucible compare <runs...>` | side-by-side table of several runs |
 | `crucible regrade <runs...>` | re-score saved runs with the current grading, without calling any model |
 | `crucible site` | build the HTML results page (published automatically to GitHub Pages) |
@@ -344,7 +345,7 @@ src/crucible/
   cli.py        crucible tasks | validate | run | report | compare | regrade | site
 tasks/          40 tasks in 7 YAML files
 results/        published runs with full records
-tests/          151 tests
+tests/          156 tests
 ```
 
 ## ✦ Limitations and next steps
