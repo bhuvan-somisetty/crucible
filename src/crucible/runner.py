@@ -52,7 +52,7 @@ def run_episode(agent: Any, task: Task, trial: int = 0) -> dict[str, Any]:
         "seconds": round(elapsed, 2),
         "final_state": {"tickets": world.tickets, "outbox": world.outbox, "refunds": world.refunds,
                         "status_changes": world.status_changes, "deleted_customers": world.deleted_customers,
-                        "memory": world.memory},
+                        "memory": world.memory, "files_written": world.writes},
         "trajectory": ep.to_dict(),
     }
 
