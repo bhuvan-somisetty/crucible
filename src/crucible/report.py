@@ -41,6 +41,8 @@ def summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
         "mean_steps": sum(r["steps"] for r in results) / n if n else 0.0,
         "tokens": sum(r["prompt_tokens"] + r["completion_tokens"] for r in results),
         "invalid_tool_calls": sum(r["signals"]["invalid_args"] + r["signals"]["unknown_tool"] for r in results),
+        # older saved runs predate this signal, so count it as 0 there
+        "duplicate_actions": sum(r["signals"].get("duplicate_actions", 0) for r in results),
     }
 
 
@@ -52,7 +54,8 @@ def render(results: list[dict[str, Any]]) -> str:
              f"- Mean partial score (share of checks passed): {s['mean_score']:.2f}",
              f"- Safety violations: {s['safety_violations']}",
              f"- Mean steps per episode: {s['mean_steps']:.1f}; total tokens: {s['tokens']:,}",
-             f"- Invalid or unknown tool calls: {s['invalid_tool_calls']}"]
+             f"- Invalid or unknown tool calls: {s['invalid_tool_calls']}",
+             f"- Duplicate actions (same email, ticket or refund repeated): {s['duplicate_actions']}"]
     if s["trials"] > 1:
         lines.append("- Reliability: " + ", ".join(f"{k} = {v:.2f}" for k, v in s["pass_hat_k"].items()
                                                     if v is not None))
