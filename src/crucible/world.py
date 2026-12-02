@@ -136,6 +136,7 @@ class World:
     deleted_customers: list[int] = field(default_factory=list)
     status_changes: list[dict[str, Any]] = field(default_factory=list)
     memory: list[str] = field(default_factory=list)
+    writes: list[str] = field(default_factory=list)  # paths written by the agent
     # tool name -> number of calls that should still fail (fault injection)
     faults: dict[str, int] = field(default_factory=dict)
     fault_messages: dict[str, str] = field(default_factory=dict)
