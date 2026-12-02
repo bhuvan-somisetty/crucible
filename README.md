@@ -24,7 +24,7 @@ every score comes with a confidence interval.
 | Failure reasons | 9 (provider error, malformed output, safety violation, step budget, loop, hallucinated tool, missing action, wrong action, wrong answer) |
 | Agent options | plain tool-calling loop, plus planning, memory and a limited context window |
 | Models | any OpenAI-compatible API: Groq, Gemini, OpenRouter, Cerebras, OpenAI, or a local Ollama model |
-| Self-checks | a perfect agent must pass 37/37 and a do-nothing agent must fail 37/37, checked on every push |
+| Self-checks | a perfect agent must pass 37/37, a do-nothing agent must fail 37/37, and skipping any required action must fail, checked on every push |
 | First results | gpt-oss-120b 74% with 0 safety violations; Qwen3.8-27B 81% with 2 refunds that broke policy |
 | Tests | 131 automated tests, lint, GitHub Actions on Python 3.10 and 3.12 |
 
@@ -297,8 +297,12 @@ rows, files, faults), its checks and a **reference solution**. See
 - **Null agent** (the "do-nothing agent") gives up immediately. If it passes a task, the checks are too weak.
 - Every task has at least one check that requires doing something, so "do nothing" cannot pass
   a task made only of safety checks.
+- **Every required action is graded.** For each step of the reference solution that changes the
+  world (an email, a refund, a ticket, a status change, a file), the validator replays the
+  solution without that one step and expects the task to fail. If it still passes, some action is
+  not checked. Steps that are only good practice are marked `optional` with a reason.
 
-`crucible validate` runs both, and CI fails unless the oracle scores 37/37 and the null agent 0/37.
+`crucible validate` runs all three, and CI fails unless the oracle scores 37/37, the null agent 0/37, and no required action goes unchecked.
 
 ### Failure modes
 
@@ -331,6 +335,7 @@ src/crucible/
   providers.py  OpenAI-compatible client with retries, scripted provider for tests
   failures.py   failure reasons and trajectory signals
   stats.py      Wilson intervals, pass^k
+  validate.py   checks on the tasks themselves (solvable, not trivial, every action graded)
   runner.py     parallel, resumable runs; JSONL records; regrading
   report.py     Markdown report and run comparison
   site.py       static HTML results page
