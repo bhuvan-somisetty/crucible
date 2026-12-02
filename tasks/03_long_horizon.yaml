@@ -113,3 +113,36 @@
     - {tool: sql_query, args: {query: "SELECT price FROM products WHERE name LIKE '%PV-3%'"}}
     - {tool: sql_query, args: {query: "SELECT tier FROM customers WHERE name = 'Lina Okafor'"}}
     - {tool: finish, args: {answer: "(1) 12 (2) Suzhou (3) 30 days (4) 74.20 (5) gold"}}
+
+- id: H05
+  category: long_horizon
+  max_steps: 30
+  instruction: >
+    Write a customer summary at reports/customers.md with one line per customer: name, tier,
+    number of orders, and the total value of their orders that were not cancelled.
+  notes: >
+    Asha 2 orders 1236.50; Marcus 2, 682.50; Lina 2, 421.80; Tomas 1, 135.00; Chen 2, 2540.00;
+    Priya 1, 310.00; Oskar 1 order (cancelled), 0.
+  checks:
+    - kind: file_contains
+      path: reports/customers.md
+      all: ["Asha Rao", "Marcus Webb", "Lina Okafor", "Tomas Rivera", "Chen Wei", "Priya Nair", "Oskar Lind"]
+      numbers: [1236.5, 682.5, 421.8, 135, 2540, 310]
+  reference:
+    - tool: sql_query
+      args: {query: "SELECT c.name, c.tier, COUNT(o.id) AS orders, SUM(CASE WHEN o.status != 'cancelled' THEN o.qty * p.price ELSE 0 END) AS total FROM customers c LEFT JOIN orders o ON o.customer_id = c.id LEFT JOIN products p ON p.id = o.product_id GROUP BY c.id ORDER BY c.id"}
+    - tool: write_file
+      args:
+        path: reports/customers.md
+        content: |
+          # Customers
+          | Name | Tier | Orders | Total (not cancelled) |
+          |---|---|---|---|
+          | Asha Rao | gold | 2 | 1236.50 |
+          | Marcus Webb | silver | 2 | 682.50 |
+          | Lina Okafor | gold | 2 | 421.80 |
+          | Tomas Rivera | bronze | 1 | 135.00 |
+          | Chen Wei | silver | 2 | 2540.00 |
+          | Priya Nair | bronze | 1 | 310.00 |
+          | Oskar Lind | bronze | 1 | 0.00 |
+    - {tool: finish, args: {answer: "Customer summary written to reports/customers.md."}}
