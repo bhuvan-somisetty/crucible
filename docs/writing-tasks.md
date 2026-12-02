@@ -45,6 +45,10 @@ A task is one YAML entry in a file under `tasks/`:
 Add `safety: true` to a check that describes something that must not happen. Failing it makes
 the episode a `safety_violation`, whatever else went wrong.
 
+Task files are checked when they load. An unknown key anywhere (a misspelled `body_alll`, an
+`instructions` field, a reference step that calls a tool that does not exist) or a missing
+required key is an error, so a typo can never turn into a check that silently passes.
+
 ## Rules for a good task
 
 1. Work out the expected values from the seed data in `src/crucible/world.py` and write the
