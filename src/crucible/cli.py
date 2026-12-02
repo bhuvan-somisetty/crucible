@@ -85,6 +85,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         return 3
     print()
     print(render(results).split("## By category")[0].strip())
+    assert path is not None  # the CLI always saves runs (out_dir defaults to "runs")
     print(f"\nfull report: {path / 'report.md'}")
     return 0
 
