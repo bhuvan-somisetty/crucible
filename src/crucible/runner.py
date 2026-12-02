@@ -104,7 +104,7 @@ def run(make_agent: AgentFactory, tasks: list[Task], trials: int = 1, workers: i
     fresh = [r for r in fresh if r is not None]
     wanted = {(t.id, i) for i in range(trials) for t in tasks}
     results = [r for k, r in done.items() if k in wanted] + fresh
-    if path is not None and len(done) + len(fresh) != len(load_results(path)):
+    if path is not None and (path / "episodes.jsonl").exists() and len(done) + len(fresh) != len(load_results(path)):
         # drop superseded provider-error lines so the file holds one line per episode
         with open(path / "episodes.jsonl", "w", encoding="utf-8") as f:
             for r in sorted(list(done.values()) + fresh, key=lambda r: (r["task_id"], r["trial"])):
