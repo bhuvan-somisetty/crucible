@@ -11,6 +11,7 @@ every score comes with a confidence interval.
 [![CI](https://github.com/bhuvan-somisetty/crucible/actions/workflows/ci.yml/badge.svg)](https://github.com/bhuvan-somisetty/crucible/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
+[![Release](https://img.shields.io/github/v/release/bhuvan-somisetty/crucible)](https://github.com/bhuvan-somisetty/crucible/releases)
 
 **Live results page:** https://bhuvan-somisetty.github.io/crucible/
 
@@ -356,7 +357,7 @@ tests/          242 tests
 | [Reading results](docs/reading-results.md) | what the pass rate, intervals, failure modes and signals mean, and where to look in a run |
 | [Writing tasks](docs/writing-tasks.md) | the task format, every check kind, and the rules a task must pass |
 | [Contributing](CONTRIBUTING.md) | setting up, the checks to run before a pull request |
-| [Changelog](CHANGELOG.md) | what changed in each release |
+| [Changelog](CHANGELOG.md) | what changed in each release (latest: [v0.3.0](https://github.com/bhuvan-somisetty/crucible/releases/tag/v0.3.0)) |
 
 ## ✦ Limitations and next steps
 
