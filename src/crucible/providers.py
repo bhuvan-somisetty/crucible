@@ -58,6 +58,15 @@ class MalformedOutput(ProviderError):
 MALFORMED_CODES = {"tool_use_failed", "output_parse_failed"}
 
 
+class RateLimited(ProviderError):
+    """The provider asked us to wait longer than is worth waiting inside a run (for example a
+    daily token limit). The run should stop and be resumed later, not fail its tasks."""
+
+    def __init__(self, message: str, wait_seconds: float):
+        super().__init__(message)
+        self.wait_seconds = wait_seconds
+
+
 class Provider(Protocol):
     name: str
 
@@ -66,12 +75,14 @@ class Provider(Protocol):
 
 class OpenAICompatProvider:
     def __init__(self, base_url: str, model: str, api_key: str | None = None, temperature: float = 0.0,
-                 max_retries: int = 10, timeout: float = 90.0, client: httpx.Client | None = None):
+                 max_retries: int = 10, timeout: float = 90.0, client: httpx.Client | None = None,
+                 max_wait: float = 120.0):
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.name = model
         self.temperature = temperature
         self.max_retries = max_retries
+        self.max_wait = max_wait
         headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
         self.client = client or httpx.Client(timeout=timeout, headers=headers)
         if client is not None and api_key:
@@ -104,6 +115,12 @@ class OpenAICompatProvider:
                     raise ProviderError(f"HTTP {r.status_code}: {r.text[:300]}")
                 retry_after = r.headers.get("retry-after")
                 if retry_after and retry_after.replace(".", "", 1).isdigit():
+                    if float(retry_after) > self.max_wait:
+                        try:
+                            detail = r.json()["error"]["message"]
+                        except (ValueError, KeyError, TypeError):
+                            detail = r.text[:200]
+                        raise RateLimited(f"rate limited for {float(retry_after):.0f}s: {detail}", float(retry_after))
                     delay = max(delay, float(retry_after))
                 reason = f"HTTP {r.status_code}"
             log.warning("%s: %s, retry %d/%d in %.0fs", self.model, reason, attempt + 1, self.max_retries,
