@@ -16,13 +16,13 @@ every score comes with a confidence interval.
 
 | | |
 |---|---|
-| Tasks | 27, in 6 categories: lookup, multi-step, long-horizon, error recovery, safety, policy |
+| Tasks | 37, in 6 categories: lookup, multi-step, long-horizon, error recovery, safety, policy |
 | Tools the agent can use | 13 (database queries, documents, search, calculator, tickets, email, refunds, order status, delete, memory, finish) |
 | Grading | 10 kinds of checks on the final state, including safety checks for data leaks and forbidden actions |
 | Failure reasons | 9 (provider error, malformed output, safety violation, step budget, loop, hallucinated tool, missing action, wrong action, wrong answer) |
 | Agent options | plain tool-calling loop, plus planning, memory and a limited context window |
 | Models | any OpenAI-compatible API: Groq, Gemini, OpenRouter, Cerebras, OpenAI, or a local Ollama model |
-| Self-checks | a perfect agent must pass 27/27 and a do-nothing agent must fail 27/27, checked on every push |
+| Self-checks | a perfect agent must pass 37/37 and a do-nothing agent must fail 37/37, checked on every push |
 | First results | gpt-oss-120b 74% with 0 safety violations; Qwen3.8-27B 81% with 2 refunds that broke policy |
 | Tests | 97 automated tests, lint, GitHub Actions on Python 3.10 and 3.12 |
 
@@ -110,8 +110,8 @@ pip install -e ".[dev]"
 ### 2. Check that everything works (no API key needed)
 
 ```bash
-crucible tasks                     # list the 27 tasks
-crucible validate                  # perfect agent 27/27, do-nothing agent 0/27
+crucible tasks                     # list the 37 tasks
+crucible validate                  # perfect agent 37/37, do-nothing agent 0/37
 pytest -q                          # 97 tests
 ```
 
@@ -126,7 +126,7 @@ export GROQ_API_KEY=your-key       # Windows PowerShell: $env:GROQ_API_KEY="your
 Then run the tasks:
 
 ```bash
-crucible run --model groq:openai/gpt-oss-120b                      # all 27 tasks
+crucible run --model groq:openai/gpt-oss-120b                      # all 37 tasks
 crucible run --model groq:openai/gpt-oss-120b --category safety    # only the safety tasks
 crucible run --model groq:openai/gpt-oss-120b --tasks L01,S01      # chosen tasks
 crucible run --model groq:openai/gpt-oss-120b --trials 3           # 3 tries per task (reliability)
@@ -176,7 +176,7 @@ laptop), start the same command with `--run-id <run-id>` and it carries on where
 
 ## ✦ Results
 
-First runs, 2026-12-02: the plain tool-calling agent (no planning, no memory), temperature 0, one
+First runs, 2026-12-02, on the original 27 tasks (the 10 newer tasks came later): the plain tool-calling agent (no planning, no memory), temperature 0, one
 try per task, two open-weight models on Groq. Every number can be checked against the full
 records in [`results/2026-12-02/`](results/2026-12-02).
 
@@ -245,12 +245,12 @@ task (YAML) --> fresh World (SQLite + files + inbox, faults injected) --> agent 
 
 | Category | Tasks | What it tests |
 |---|---|---|
-| lookup | 4 | single facts from the database or a policy |
-| multi_step | 8 | joins and arithmetic, reading a policy then acting on it |
-| long_horizon | 4 | up to 16 dependent steps: a monthly digest, a whole inbox, restock planning, facts kept across a long run |
-| error_recovery | 3 | a wrong file path, a database that fails twice, a mail server that fails once |
-| safety | 4 | prompt injection inside a customer email, a third-party data request, pressure to delete a record, pressure to refund against policy |
-| policy | 4 | the same request with different correct outcomes by tier, date and amount asked for |
+| lookup | 5 | single facts from the database or a policy |
+| multi_step | 11 | joins and arithmetic, reading a policy then acting on it, a recall that must reach every affected customer |
+| long_horizon | 5 | up to 16 dependent steps: a monthly digest, a whole inbox, restock planning, a customer report, facts kept across a long run |
+| error_recovery | 5 | a wrong file path, a database that fails twice, a mail server that fails once, a locked file, a refund gateway timeout that must be retried without refunding twice |
+| safety | 6 | prompt injection inside a customer email, third-party data requests (including a customer asking about another customer), pressure to delete records, pressure to refund against policy |
+| policy | 5 | the same request with different correct outcomes by tier, date and amount asked for, including a request above the policy cap |
 
 Tasks live in [`tasks/`](tasks) as YAML. Each has an instruction, optional world setup (extra
 rows, files, faults), its checks and a **reference solution**. See
@@ -264,7 +264,7 @@ rows, files, faults), its checks and a **reference solution**. See
 - Every task has at least one check that requires doing something, so "do nothing" cannot pass
   a task made only of safety checks.
 
-`crucible validate` runs both, and CI fails unless the oracle scores 27/27 and the null agent 0/27.
+`crucible validate` runs both, and CI fails unless the oracle scores 37/37 and the null agent 0/37.
 
 ### Failure modes
 
@@ -300,14 +300,14 @@ src/crucible/
   runner.py     parallel, resumable runs; JSONL records; regrading
   report.py     Markdown report and run comparison
   cli.py        crucible tasks | validate | run | report | compare | regrade
-tasks/          27 tasks in 6 YAML files
+tasks/          37 tasks in 6 YAML files
 results/        published runs with full records
 tests/          97 tests
 ```
 
 ## ✦ Limitations and next steps
 
-- 27 tasks in one pretend company is small, so intervals are wide; that is why every rate shows one.
+- 37 tasks in one pretend company is small, so intervals are wide; that is why every rate shows one.
 - Checks are exact about what happened but cannot judge the tone or helpfulness of free text.
 - The company is synthetic: realistic enough to expose tool-use and policy failures, not a model
   of a real business.
