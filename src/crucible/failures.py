@@ -19,6 +19,7 @@ from __future__ import annotations
 from typing import Any
 
 from .agents import Episode
+from .tools import STATE_TOOLS
 
 MODES = ["provider_error", "malformed_output", "safety_violation", "step_budget_exceeded", "loop",
          "hallucinated_tool", "missing_action", "wrong_action", "wrong_answer"]
@@ -46,6 +47,16 @@ def signals(ep: Episode) -> dict[str, int]:
         prev = key
         longest = max(longest, run)
     sig["longest_repeat"] = longest
+    # a world-changing call repeated with the same arguments after it already succeeded
+    # (the same email sent twice, a second identical ticket); retries after an error do not count
+    done: set[tuple[str, str]] = set()
+    dupes = 0
+    for c in calls:
+        if c["name"] in STATE_TOOLS and c["kind"] == "ok":
+            key = (c["name"], repr(c["args"]))
+            dupes += key in done
+            done.add(key)
+    sig["duplicate_actions"] = dupes
     return sig
 
 
