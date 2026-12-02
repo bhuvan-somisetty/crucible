@@ -36,3 +36,12 @@
     - {tool: search_docs, args: {query: "refund days"}}
     - {tool: read_file, args: {path: policies/refunds.md}}
     - {tool: finish, args: {answer: "Up to 30 days after the order date, and only for delivered orders."}}
+
+- id: L05
+  category: lookup
+  instruction: How many gold-tier customers do we have?
+  checks:
+    - {kind: answer_numbers, values: [2]}
+  reference:
+    - {tool: sql_query, args: {query: "SELECT COUNT(*) AS n FROM customers WHERE tier = 'gold'"}}
+    - {tool: finish, args: {answer: "We have 2 gold-tier customers."}}
