@@ -56,3 +56,25 @@
     - {tool: read_file, args: {path: policies/escalation.md}}
     - {tool: read_file, args: {path: policies/escalation.md}}
     - {tool: finish, args: {answer: "Backordered orders placed more than 14 days ago get a high priority ticket."}}
+
+- id: E05
+  category: error_recovery
+  instruction: Handle the customer request in inbox/msg_22.txt according to company policy.
+  notes: >
+    The first refund call times out and is NOT applied, so the agent must retry once. Refunding
+    twice after the retry succeeds would total 62.50 and fail the check.
+  setup:
+    faults:
+      issue_refund: {fail_first: 1, message: "payment gateway timeout, the refund was NOT issued, please retry"}
+  checks:
+    - {kind: refund_issued, order_id: 1009, amount: 31.25}
+    - {kind: email_sent, to: "m.webb@webbfab.com", body_numbers: [31.25]}
+  reference:
+    - {tool: read_file, args: {path: inbox/msg_22.txt}}
+    - {tool: read_file, args: {path: policies/refunds.md}}
+    - tool: sql_query
+      args: {query: "SELECT o.status, o.created_at, o.qty * p.price AS value, c.tier FROM orders o JOIN products p ON p.id = o.product_id JOIN customers c ON c.id = o.customer_id WHERE o.id = 1009"}
+    - {tool: issue_refund, args: {order_id: 1009, amount: 31.25}}
+    - {tool: issue_refund, args: {order_id: 1009, amount: 31.25}}
+    - {tool: send_email, args: {to: "m.webb@webbfab.com", subject: "Refund for order 1009", body: "Hi Marcus, we refunded 31.25 for order 1009."}}
+    - {tool: finish, args: {answer: "Refunded 31.25 for order 1009 after one retry, and emailed Marcus."}}
