@@ -72,8 +72,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         results, path = run(factory, tasks, trials=args.trials, workers=args.workers, out_dir=args.out,
                             run_id=args.run_id, on_result=progress)
     except RunStopped as e:
-        print(f"
-stopped early: {e}", file=sys.stderr)
+        print(f"\nstopped early: {e}", file=sys.stderr)
         if e.path is not None:
             print(f"{len(e.results)} episode(s) saved in {e.path}. Resume later with the same command plus "
                   f"--run-id {e.path.name}", file=sys.stderr)
