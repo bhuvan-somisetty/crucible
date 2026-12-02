@@ -96,7 +96,8 @@ def _prices(args: argparse.Namespace):
 
 
 def cmd_report(args: argparse.Namespace) -> int:
-    print(render(load_results(args.run_dir), _prices(args)))
+    prices = _prices(args)  # check the options before reading any files
+    print(render(load_results(args.run_dir), prices))
     return 0
 
 
@@ -120,7 +121,8 @@ def cmd_site(args: argparse.Namespace) -> int:
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
-    print(compare({Path(d).name: load_results(d) for d in args.run_dirs}, _prices(args)))
+    prices = _prices(args)
+    print(compare({Path(d).name: load_results(d) for d in args.run_dirs}, prices))
     return 0
 
 
