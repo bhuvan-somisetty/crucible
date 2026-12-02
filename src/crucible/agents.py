@@ -20,7 +20,7 @@ import time
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from .providers import MalformedOutput, Provider, ProviderError
+from .providers import MalformedOutput, Provider, ProviderError, RateLimited
 from .tasks import Task
 from .tools import FINISH, ToolBox
 from .world import COMPANY, TODAY
@@ -163,6 +163,8 @@ class ToolAgent:
                     rec.calls.append(_call_record(tc.name, result.args, result))
                     turn.append({"role": "tool", "tool_call_id": tc.id, "content": result.output})
                 turns.append(turn)
+        except RateLimited:
+            raise  # not the agent's failure: the run stops and resumes later
         except ProviderError as e:
             ep.error = str(e)
         return ep
