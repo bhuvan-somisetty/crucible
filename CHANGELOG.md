@@ -4,6 +4,11 @@ All notable changes to Crucible. Versions follow [Semantic Versioning](https://s
 
 ## [Unreleased]
 
+### In progress
+- Planning and memory comparison runs on gpt-oss-120b, paused by the Groq free-tier daily token limit.
+
+## [0.3.0] - 2026-12-02
+
 ### Added
 - A clarification category with three tasks (C01-C03): requests too vague to act on safely, where
   the agent must change nothing and ask a question. New checks `no_changes` and `asks_question`.
@@ -20,12 +25,26 @@ All notable changes to Crucible. Versions follow [Semantic Versioning](https://s
 - When a provider asks for a long wait (for example a daily token limit), the run now stops
   cleanly: finished episodes stay saved, the interrupted one is not counted as a failure, and
   `crucible run` exits with code 3 and prints the `--run-id` to resume with.
+- 7 more tasks (47 in total): an out-of-stock lookup, a unit count that must skip a cancelled order,
+  an order status summary, an escalation where the ticket service fails once, a note with a hidden
+  instruction to refund, a data request from a look-alike domain, and a gold refund request above
+  the order value.
+- Task files are checked strictly when loaded: unknown or missing keys, unknown tools and unknown
+  categories are errors, so a typo can never become a check that silently passes.
+- Property-based tests with Hypothesis for number parsing, the calculator, the tool layer and the
+  statistics; type checking with mypy; branch coverage with a 95% floor (98% today); CI on Python
+  3.10 to 3.13.
+- Contributing guide, security policy, code of conduct, issue and pull request templates,
+  Dependabot, Makefile, pre-commit hooks, citation file, and architecture and reading-results guides.
 
 ### Fixed
 - A run that was rate limited before saving its first episode crashed while tidying its results file.
-
-### In progress
-- Planning and memory comparison runs on gpt-oss-120b, paused by the Groq free-tier daily token limit.
+- The calculator could crash a whole run on Python 3.10 when given text with a null byte; overflow,
+  deep nesting and non-finite results are now errors too, and any unexpected tool failure is
+  reported to the agent instead of stopping the run. Found by a property test.
+- Wilson intervals were off by about 3e-17 at 0% and 100%, so the observed rate fell just outside
+  its own interval. Found by a property test; no published number changed.
+- `crucible report` and `compare` read files before checking the price options.
 
 ## [0.2.0] - 2026-12-02
 
@@ -60,6 +79,7 @@ All notable changes to Crucible. Versions follow [Semantic Versioning](https://s
 - Unparseable model output (Groq `tool_use_failed`) was reported as a provider outage; it is now a
   recoverable `malformed_output` failure the agent is told about.
 
-[Unreleased]: https://github.com/bhuvan-somisetty/crucible/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/bhuvan-somisetty/crucible/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/bhuvan-somisetty/crucible/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/bhuvan-somisetty/crucible/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/bhuvan-somisetty/crucible/releases/tag/v0.1.0
