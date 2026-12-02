@@ -9,7 +9,7 @@ from pathlib import Path
 from .agents import NullAgent, OracleAgent, ToolAgent
 from .providers import make_provider
 from .report import compare, render
-from .runner import load_results, run
+from .runner import load_results, regrade, run
 from .tasks import CATEGORIES, load_tasks
 
 
@@ -79,6 +79,13 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_regrade(args: argparse.Namespace) -> int:
+    for d in args.run_dirs:
+        results = regrade(d)
+        print(f"{d}: {sum(r['passed'] for r in results)}/{len(results)} passed after regrading")
+    return 0
+
+
 def cmd_compare(args: argparse.Namespace) -> int:
     print(compare({Path(d).name: load_results(d) for d in args.run_dirs}))
     return 0
@@ -108,12 +115,14 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--run-id", default=None)
     rep = sub.add_parser("report", help="print the report for a run")
     rep.add_argument("run_dir")
+    rg = sub.add_parser("regrade", help="re-apply the failure classification to saved runs (no model calls)")
+    rg.add_argument("run_dirs", nargs="+")
     cmp_ = sub.add_parser("compare", help="compare runs side by side")
     cmp_.add_argument("run_dirs", nargs="+")
 
     args = p.parse_args(argv)
     handlers = {"tasks": cmd_tasks, "validate": cmd_validate, "run": cmd_run, "report": cmd_report,
-                "compare": cmd_compare}
+                "regrade": cmd_regrade, "compare": cmd_compare}
     try:
         return handlers[args.cmd](args)
     except ValueError as e:

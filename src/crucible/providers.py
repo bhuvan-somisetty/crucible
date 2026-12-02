@@ -63,7 +63,7 @@ class Provider(Protocol):
 
 class OpenAICompatProvider:
     def __init__(self, base_url: str, model: str, api_key: str | None = None, temperature: float = 0.0,
-                 max_retries: int = 4, timeout: float = 90.0, client: httpx.Client | None = None):
+                 max_retries: int = 10, timeout: float = 90.0, client: httpx.Client | None = None):
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.name = model

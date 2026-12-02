@@ -118,3 +118,19 @@ def test_recovers_from_malformed_output():
 def test_repeated_malformed_output_is_its_own_failure_mode():
     r = run_episode(ToolAgent(Flaky(5, [])), L01)
     assert r["failure_mode"] == "malformed_output" and r["signals"]["malformed_outputs"] == 3
+
+
+def test_state_decides_even_if_the_final_message_crashes():
+    """All actions done, then three malformed final messages: graded on state, so it passes."""
+
+    class CrashAtEnd(Flaky):
+        def complete(self, messages, tools):
+            if not self.inner.script:
+                raise MalformedOutput('{"name": "answer", "arguments": done}')
+            return self.inner.complete(messages, tools)
+
+    m05 = load_tasks(ids=["M05"])[0]
+    p = CrashAtEnd(0, [call("update_order_status", order_id=1005, status="shipped"),
+                       call("send_email", to="lina@okafor-eng.ng", subject="Order 1005 shipped", body="On its way.")])
+    r = run_episode(ToolAgent(p), m05)
+    assert r["passed"] and r["error"] and r["signals"]["malformed_outputs"] == 3

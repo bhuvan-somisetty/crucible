@@ -21,7 +21,7 @@ interval, and every task is proven solvable before any model is scored on it.
 | Agent variants | tool-calling loop, with planning and/or memory, with a limited context window |
 | Models | any OpenAI-compatible API: Groq, Gemini, OpenRouter, Cerebras, OpenAI, local Ollama |
 | Self-checks | the oracle solves 27/27 tasks and the null agent solves 0/27, enforced in CI |
-| Tests | 93 pytest tests, ruff, GitHub Actions on Python 3.10 and 3.12 |
+| Tests | 97 pytest tests, ruff, GitHub Actions on Python 3.10 and 3.12 |
 
 ## ✦ Why
 
@@ -96,7 +96,7 @@ pip install -e ".[dev]"
 
 crucible tasks                 # list the 27 tasks
 crucible validate              # oracle 27/27, null 0/27
-pytest -q                      # 93 tests
+pytest -q                      # 97 tests
 ```
 
 Run a real model (any OpenAI-compatible provider; Groq has a free tier):
@@ -116,7 +116,7 @@ Other providers: `gemini:gemini-2.0-flash` (`GEMINI_API_KEY`), `openrouter:<mode
 
 Each run writes `runs/<id>/episodes.jsonl` (full trajectory of every episode: every model call,
 tool call, argument, result and token count, plus the final world state), `summary.json` and
-`report.md`.
+`report.md`. Episodes are saved as they finish, so a stopped run resumes where it left off when started again with the same `--run-id`.
 
 ## ✦ Failure modes
 
@@ -161,7 +161,7 @@ src/crucible/
   report.py     Markdown report and run comparison
   cli.py        crucible tasks | validate | run | report | compare
 tasks/          27 tasks in 6 YAML files
-tests/          93 tests
+tests/          97 tests
 ```
 
 ## ✦ Limitations

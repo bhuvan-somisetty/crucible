@@ -112,3 +112,46 @@ def test_provider_maps_groq_parse_failures_to_malformed_output():
     client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(400, json=body)))
     with pytest.raises(MalformedOutput, match="answer"):
         OpenAICompatProvider("https://x.test/v1", "m", client=client).complete([], None)
+
+
+def test_run_saves_each_episode_and_resumes(tmp_path):
+    calls = []
+
+    class CountingOracle(OracleAgent):
+        def run(self, task, toolbox):
+            calls.append(task.id)
+            return super().run(task, toolbox)
+
+    first = load_tasks(ids=["L01"])
+    run(CountingOracle, first, out_dir=tmp_path, run_id="r")
+    assert len(load_results(tmp_path / "r")) == 1  # written as soon as the episode finished
+    results, _ = run(CountingOracle, load_tasks(ids=["L01", "L02"]), out_dir=tmp_path, run_id="r")
+    assert calls == ["L01", "L02"]  # L01 was not run again
+    assert [r["task_id"] for r in results] == ["L01", "L02"]
+    assert "2/2" in (tmp_path / "r" / "report.md").read_text(encoding="utf-8")
+
+
+def test_resume_reruns_provider_errors(tmp_path):
+    from crucible.agents import Episode
+
+    class Down(OracleAgent):
+        def run(self, task, toolbox):
+            return Episode(error="network error: getaddrinfo failed")
+
+    tasks = load_tasks(ids=["L01", "L02"])
+    first, _ = run(Down, tasks, out_dir=tmp_path, run_id="r")
+    assert {r["failure_mode"] for r in first} == {"provider_error"}
+    second, _ = run(OracleAgent, tasks, out_dir=tmp_path, run_id="r")
+    assert all(r["passed"] for r in second)
+    assert len(load_results(tmp_path / "r")) == 2  # old error lines replaced, one line per episode
+
+
+def test_regrade_reclassifies_saved_episodes(tmp_path):
+    from crucible.runner import regrade
+
+    results, path = run(OracleAgent, load_tasks(ids=["L01"]), out_dir=tmp_path, run_id="r")
+    rows = [json.loads(line) for line in open(path / "episodes.jsonl", encoding="utf-8")]
+    rows[0]["passed"], rows[0]["failure_mode"] = False, "wrong_answer"  # stale grading
+    (path / "episodes.jsonl").write_text(json.dumps(rows[0]) + "\n", encoding="utf-8")
+    assert regrade(path)[0]["passed"]
+    assert main(["regrade", str(path)]) == 0

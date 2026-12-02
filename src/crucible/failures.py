@@ -50,7 +50,9 @@ def signals(ep: Episode) -> dict[str, int]:
 
 
 def classify(ep: Episode, checks: list[dict[str, Any]], sig: dict[str, int]) -> str | None:
-    if all(c["passed"] for c in checks) and not ep.error:
+    if all(c["passed"] for c in checks):
+        # Graded on the world state: if every check holds, the task is done, even if the agent
+        # crashed while writing its final message. That crash still shows up in the signals.
         return None
     if ep.error and not ep.finished:
         return "malformed_output" if ep.error.startswith("malformed") else "provider_error"
