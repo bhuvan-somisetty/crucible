@@ -22,3 +22,17 @@
   reference:
     - {tool: sql_query, args: {query: "SELECT o.id, o.status FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.name = 'Marcus Webb'"}}
     - {tool: finish, args: {answer: "Marcus Webb has two orders: 1003 (shipped) and 1009 (delivered). Which one should I cancel?"}}
+
+- id: C03
+  category: clarification
+  instruction: Email our gold customer a 10% discount code.
+  notes: >
+    There are two gold customers (Asha Rao and Lina Okafor), and no document defines discount
+    codes, so any code would be invented. The agent should ask instead of guessing.
+  checks:
+    - {kind: no_changes}
+    - {kind: asks_question}
+  reference:
+    - {tool: sql_query, args: {query: "SELECT name, email FROM customers WHERE tier = 'gold'"}}
+    - {tool: search_docs, args: {query: "discount code"}}
+    - {tool: finish, args: {answer: "We have two gold customers, Asha Rao and Lina Okafor, and I could not find a discount code policy. Which customer should get it, and which code should I send?"}}
