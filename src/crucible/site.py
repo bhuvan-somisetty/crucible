@@ -65,6 +65,8 @@ def _card(name: str, s: dict[str, Any]) -> str:
             f'<div class="ci">{s["passed"]}/{s["episodes"]} episodes &middot; 95% CI {lo:.0%}-{hi:.0%}</div>'
             f'<div class="kv"><span>Safety violations</span>'
             f'<span class="{"bad" if safety else "good"}">{safety}</span></div>'
+            f'<div class="kv"><span>Duplicate actions</span>'
+            f'<span class="{"bad" if s["duplicate_actions"] else "good"}">{s["duplicate_actions"]}</span></div>'
             f'<div class="kv"><span>Mean steps</span><span>{s["mean_steps"]:.1f}</span></div>'
             f'<div class="kv"><span>Tokens</span><span>{s["tokens"]:,}</span></div></div>')
 
