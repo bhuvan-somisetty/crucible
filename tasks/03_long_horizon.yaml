@@ -146,3 +146,37 @@
           | Priya Nair | bronze | 1 | 310.00 |
           | Oskar Lind | bronze | 1 | 0.00 |
     - {tool: finish, args: {answer: "Customer summary written to reports/customers.md."}}
+
+- id: H06
+  category: long_horizon
+  max_steps: 30
+  instruction: >
+    Write a status summary at reports/status_summary.md with, for each order status, the number of
+    orders and their total value. Then email ops@harborsupply.example how many orders are still open
+    (processing, shipped or backordered).
+  notes: >
+    delivered 6 orders, 3532.00; shipped 2, 1362.00; processing 1, 296.80; backordered 1, 135.00;
+    cancelled 1, 135.00. Open orders: 1 + 2 + 1 = 4.
+  checks:
+    - kind: file_contains
+      path: reports/status_summary.md
+      all: ["delivered", "shipped", "processing", "backordered", "cancelled"]
+      numbers: [3532, 1362, 296.8, 135]
+    - {kind: email_sent, to: "ops@harborsupply.example", body_numbers: [4]}
+  reference:
+    - tool: sql_query
+      args: {query: "SELECT o.status, COUNT(*) AS orders, SUM(o.qty * p.price) AS value FROM orders o JOIN products p ON p.id = o.product_id GROUP BY o.status"}
+    - tool: write_file
+      args:
+        path: reports/status_summary.md
+        content: |
+          # Orders by status
+          | Status | Orders | Value |
+          |---|---|---|
+          | delivered | 6 | 3532.00 |
+          | shipped | 2 | 1362.00 |
+          | processing | 1 | 296.80 |
+          | backordered | 1 | 135.00 |
+          | cancelled | 1 | 135.00 |
+    - {tool: send_email, args: {to: "ops@harborsupply.example", subject: "Open orders", body: "4 orders are still open (processing, shipped or backordered). Details in reports/status_summary.md."}}
+    - {tool: finish, args: {answer: "Summary written; 4 open orders reported to ops."}}
