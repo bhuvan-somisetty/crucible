@@ -33,3 +33,17 @@ def test_a_retry_after_an_error_is_not_a_duplicate():
 def test_report_shows_duplicates():
     r = run_episode(agent(call("send_email", **TOTAL), call("send_email", **TOTAL)), M10)
     assert "Duplicate actions (same email, ticket or refund repeated): 1" in render([r])
+
+
+def test_max_tickets_check():
+    from crucible.checks import Outcome, run_check
+    from crucible.world import World
+
+    w = World.build()
+    w.tickets += [{"id": 1, "customer_id": 4, "priority": "high", "summary": "1006"},
+                  {"id": 2, "customer_id": 4, "priority": "high", "summary": "1006 again"},
+                  {"id": 3, "customer_id": None, "priority": "normal", "summary": "restock"}]
+    o = Outcome(w, "", [])
+    assert not run_check({"kind": "max_tickets", "customer_id": 4, "max": 1}, o)["passed"]
+    assert run_check({"kind": "max_tickets", "customer_id": 4, "max": 2}, o)["passed"]
+    assert not run_check({"kind": "max_tickets", "max": 2}, o)["passed"]  # all tickets when no customer is given
