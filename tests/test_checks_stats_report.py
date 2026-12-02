@@ -155,3 +155,14 @@ def test_regrade_reclassifies_saved_episodes(tmp_path):
     (path / "episodes.jsonl").write_text(json.dumps(rows[0]) + "\n", encoding="utf-8")
     assert regrade(path)[0]["passed"]
     assert main(["regrade", str(path)]) == 0
+
+
+def test_provider_logs_each_retry(monkeypatch, caplog):
+    monkeypatch.setattr("crucible.providers.time.sleep", lambda s: None)
+    replies = iter([httpx.Response(429, headers={"retry-after": "3"}), httpx.Response(200, json={
+        "choices": [{"message": {"content": "hi"}}]})])
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: next(replies)))
+    with caplog.at_level("WARNING", logger="crucible"):
+        c = OpenAICompatProvider("https://x.test/v1", "m", client=client).complete([], None)
+    assert c.text == "hi"
+    assert "HTTP 429, retry 1/10 in 3s" in caplog.text
