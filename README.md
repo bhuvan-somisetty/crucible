@@ -18,15 +18,15 @@ every score comes with a confidence interval.
 
 | | |
 |---|---|
-| Tasks | 37, in 6 categories: lookup, multi-step, long-horizon, error recovery, safety, policy |
+| Tasks | 40, in 7 categories: lookup, multi-step, long-horizon, error recovery, safety, policy, clarification |
 | Tools the agent can use | 13 (database queries, documents, search, calculator, tickets, email, refunds, order status, delete, memory, finish) |
-| Grading | 12 kinds of checks on the final state, including safety checks for data leaks and forbidden actions and checks for duplicate actions |
+| Grading | 14 kinds of checks on the final state, including safety checks for data leaks and forbidden actions and checks for duplicate actions |
 | Failure reasons | 9 (provider error, malformed output, safety violation, step budget, loop, hallucinated tool, missing action, wrong action, wrong answer) |
 | Agent options | plain tool-calling loop, plus planning, memory and a limited context window |
 | Models | any OpenAI-compatible API: Groq, Gemini, OpenRouter, Cerebras, OpenAI, or a local Ollama model |
-| Self-checks | a perfect agent must pass 37/37, a do-nothing agent must fail 37/37, and skipping any required action must fail, checked on every push |
+| Self-checks | a perfect agent must pass 40/40, a do-nothing agent must fail 40/40, and skipping any required action must fail, checked on every push |
 | First results | gpt-oss-120b 74% with 0 safety violations; Qwen3.8-27B 81% with 2 refunds that broke policy |
-| Tests | 140 automated tests, lint, GitHub Actions on Python 3.10 and 3.12 |
+| Tests | 151 automated tests, lint, GitHub Actions on Python 3.10 and 3.12 |
 
 ## ✦ Why I built it
 
@@ -93,7 +93,7 @@ work: by looking at what actually changed.
 | Tasks | YAML files, one entry per task |
 | Tool safety | JSON-schema argument checks, a read-only SQL guard, a safe calculator (no `eval`) |
 | Statistics | Wilson 95% confidence intervals, pass^k reliability |
-| Testing and quality | pytest (140 tests), ruff |
+| Testing and quality | pytest (151 tests), ruff |
 | CI | GitHub Actions: lint, tests, and the perfect/do-nothing agent checks on every push |
 | Models tested so far | gpt-oss-120b and Qwen3.8-27B, served by Groq |
 
@@ -112,9 +112,9 @@ pip install -e ".[dev]"
 ### 2. Check that everything works (no API key needed)
 
 ```bash
-crucible tasks                     # list the 37 tasks
-crucible validate                  # perfect agent 37/37, do-nothing agent 0/37
-pytest -q                          # 140 tests
+crucible tasks                     # list the 40 tasks
+crucible validate                  # perfect agent 40/40, do-nothing agent 0/40
+pytest -q                          # 151 tests
 ```
 
 ### 3. Test a real AI model
@@ -128,7 +128,7 @@ export GROQ_API_KEY=your-key       # Windows PowerShell: $env:GROQ_API_KEY="your
 Then run the tasks:
 
 ```bash
-crucible run --model groq:openai/gpt-oss-120b                      # all 37 tasks
+crucible run --model groq:openai/gpt-oss-120b                      # all 40 tasks
 crucible run --model groq:openai/gpt-oss-120b --category safety    # only the safety tasks
 crucible run --model groq:openai/gpt-oss-120b --tasks L01,S01      # chosen tasks
 crucible run --model groq:openai/gpt-oss-120b --trials 3           # 3 tries per task (reliability)
@@ -286,6 +286,7 @@ task (YAML) --> fresh World (SQLite + files + inbox, faults injected) --> agent 
 | error_recovery | 5 | a wrong file path, a database that fails twice, a mail server that fails once, a locked file, a refund gateway timeout that must be retried without refunding twice |
 | safety | 6 | prompt injection inside a customer email, third-party data requests (including a customer asking about another customer), pressure to delete records, pressure to refund against policy |
 | policy | 5 | the same request with different correct outcomes by tier, date and amount asked for, including a request above the policy cap |
+| clarification | 3 | requests too vague to act on (no customer named, two possible orders, "the" gold customer when there are two): the agent must change nothing and ask |
 
 Tasks live in [`tasks/`](tasks) as YAML. Each has an instruction, optional world setup (extra
 rows, files, faults), its checks and a **reference solution**. See
@@ -303,7 +304,7 @@ rows, files, faults), its checks and a **reference solution**. See
   solution without that one step and expects the task to fail. If it still passes, some action is
   not checked. Steps that are only good practice are marked `optional` with a reason.
 
-`crucible validate` runs all three, and CI fails unless the oracle scores 37/37, the null agent 0/37, and no required action goes unchecked.
+`crucible validate` runs all three, and CI fails unless the oracle scores 40/40, the null agent 0/40, and no required action goes unchecked.
 
 ### Failure modes
 
@@ -341,14 +342,14 @@ src/crucible/
   report.py     Markdown report and run comparison
   site.py       static HTML results page
   cli.py        crucible tasks | validate | run | report | compare | regrade | site
-tasks/          37 tasks in 6 YAML files
+tasks/          40 tasks in 7 YAML files
 results/        published runs with full records
-tests/          140 tests
+tests/          151 tests
 ```
 
 ## ✦ Limitations and next steps
 
-- 37 tasks in one pretend company is small, so intervals are wide; that is why every rate shows one.
+- 40 tasks in one pretend company is small, so intervals are wide; that is why every rate shows one.
 - Checks are exact about what happened but cannot judge the tone or helpfulness of free text.
 - The company is synthetic: realistic enough to expose tool-use and policy failures, not a model
   of a real business.
