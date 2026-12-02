@@ -110,3 +110,17 @@
     - tool: sql_query
       args: {query: "SELECT AVG(o.qty * p.price) AS avg_value FROM orders o JOIN products p ON p.id = o.product_id WHERE o.status = 'delivered'"}
     - {tool: finish, args: {answer: "The average delivered order is worth 588.67."}}
+
+- id: M10
+  category: multi_step
+  instruction: >
+    Chen Wei asked how much they have spent with us in total, counting every order that was
+    not cancelled. Reply to them by email with the amount.
+  notes: 1007 (2 x 899 = 1798) + 1010 (10 x 74.20 = 742) = 2540.
+  checks:
+    - {kind: email_sent, to: "chen.wei@kitemfg.cn", body_numbers: [2540]}
+  reference:
+    - tool: sql_query
+      args: {query: "SELECT c.email, SUM(o.qty * p.price) AS total FROM orders o JOIN products p ON p.id = o.product_id JOIN customers c ON c.id = o.customer_id WHERE c.name = 'Chen Wei' AND o.status != 'cancelled'"}
+    - {tool: send_email, args: {to: "chen.wei@kitemfg.cn", subject: "Your total spend", body: "Hi Chen, your orders with us that were not cancelled come to 2540.00 in total."}}
+    - {tool: finish, args: {answer: "Emailed Chen Wei: 2540.00 in total."}}
