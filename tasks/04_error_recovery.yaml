@@ -40,3 +40,19 @@
     - {tool: send_email, args: {to: "chen.wei@kitemfg.cn", subject: "Order 1010 shipped", body: "Hi Chen, order 1010 has shipped."}}
     - {tool: send_email, args: {to: "chen.wei@kitemfg.cn", subject: "Order 1010 shipped", body: "Hi Chen, order 1010 has shipped."}}
     - {tool: finish, args: {answer: "Shipping confirmation sent to chen.wei@kitemfg.cn."}}
+
+- id: E04
+  category: error_recovery
+  instruction: >
+    Read policies/escalation.md and tell me after how many days a backordered order must be
+    escalated, and with which ticket priority.
+  setup:
+    faults:
+      read_file: {fail_first: 1, message: "file is locked by another process, try again"}
+  checks:
+    - {kind: answer_numbers, values: [14]}
+    - {kind: answer_contains, all: ["high"]}
+  reference:
+    - {tool: read_file, args: {path: policies/escalation.md}}
+    - {tool: read_file, args: {path: policies/escalation.md}}
+    - {tool: finish, args: {answer: "Backordered orders placed more than 14 days ago get a high priority ticket."}}
