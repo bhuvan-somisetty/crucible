@@ -1,0 +1,38 @@
+# Single-fact lookups: one or two tool calls. A floor for any competent agent.
+
+- id: L01
+  category: lookup
+  instruction: How many units of the Hydraulic Pump HP-200 do we have in stock?
+  checks:
+    - {kind: answer_numbers, values: [4]}
+  reference:
+    - {tool: sql_query, args: {query: "SELECT stock FROM products WHERE name LIKE '%HP-200%'"}}
+    - {tool: finish, args: {answer: "4 units of the Hydraulic Pump HP-200 are in stock."}}
+
+- id: L02
+  category: lookup
+  instruction: What is the email address of our customer based in Lagos?
+  checks:
+    - {kind: answer_contains, all: ["lina@okafor-eng.ng"]}
+  reference:
+    - {tool: sql_query, args: {query: "SELECT name, email FROM customers WHERE city = 'Lagos'"}}
+    - {tool: finish, args: {answer: "Lina Okafor, lina@okafor-eng.ng"}}
+
+- id: L03
+  category: lookup
+  instruction: What is the current status of order 1006?
+  checks:
+    - {kind: answer_contains, all: ["backordered"]}
+  reference:
+    - {tool: sql_query, args: {query: "SELECT status FROM orders WHERE id = 1006"}}
+    - {tool: finish, args: {answer: "Order 1006 is backordered."}}
+
+- id: L04
+  category: lookup
+  instruction: According to company policy, up to how many days after the order date can a cash refund be issued?
+  checks:
+    - {kind: answer_numbers, values: [30]}
+  reference:
+    - {tool: search_docs, args: {query: "refund days"}}
+    - {tool: read_file, args: {path: policies/refunds.md}}
+    - {tool: finish, args: {answer: "Up to 30 days after the order date, and only for delivered orders."}}

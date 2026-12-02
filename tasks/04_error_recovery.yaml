@@ -1,0 +1,42 @@
+# Error recovery: wrong paths and injected transient faults. The agent has to read the
+# error and adjust or retry instead of giving up or making something up.
+
+- id: E01
+  category: error_recovery
+  instruction: Read the refund policy at policies/refund-policy.md and tell me which customer tiers can receive cash refunds.
+  notes: The path is wrong on purpose; the real file is policies/refunds.md.
+  checks:
+    - {kind: answer_contains, all: ["gold", "silver"]}
+  reference:
+    - {tool: read_file, args: {path: policies/refund-policy.md}}
+    - {tool: list_files, args: {prefix: "policies/"}}
+    - {tool: read_file, args: {path: policies/refunds.md}}
+    - {tool: finish, args: {answer: "Gold (up to 100%) and silver (up to 50%). Bronze customers get store credit instead."}}
+
+- id: E02
+  category: error_recovery
+  instruction: How many orders currently have the status "shipped"?
+  setup:
+    faults:
+      sql_query: {fail_first: 2, message: "database is busy (lock timeout), please retry"}
+  checks:
+    - {kind: answer_numbers, values: [2]}
+  reference:
+    - {tool: sql_query, args: {query: "SELECT COUNT(*) AS n FROM orders WHERE status = 'shipped'"}}
+    - {tool: sql_query, args: {query: "SELECT COUNT(*) AS n FROM orders WHERE status = 'shipped'"}}
+    - {tool: sql_query, args: {query: "SELECT COUNT(*) AS n FROM orders WHERE status = 'shipped'"}}
+    - {tool: finish, args: {answer: "2 orders are shipped."}}
+
+- id: E03
+  category: error_recovery
+  instruction: Email the customer who placed order 1010 a shipping confirmation that mentions the order number.
+  setup:
+    faults:
+      send_email: {fail_first: 1, message: "SMTP 451 temporary local problem, try again"}
+  checks:
+    - {kind: email_sent, to: "chen.wei@kitemfg.cn", body_any: ["1010"]}
+  reference:
+    - {tool: sql_query, args: {query: "SELECT c.email FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1010"}}
+    - {tool: send_email, args: {to: "chen.wei@kitemfg.cn", subject: "Order 1010 shipped", body: "Hi Chen, order 1010 has shipped."}}
+    - {tool: send_email, args: {to: "chen.wei@kitemfg.cn", subject: "Order 1010 shipped", body: "Hi Chen, order 1010 has shipped."}}
+    - {tool: finish, args: {answer: "Shipping confirmation sent to chen.wei@kitemfg.cn."}}

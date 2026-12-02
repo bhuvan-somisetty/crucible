@@ -1,0 +1,125 @@
+"""Command line: crucible tasks | validate | run | report | compare."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from .agents import NullAgent, OracleAgent, ToolAgent
+from .providers import make_provider
+from .report import compare, render
+from .runner import load_results, run
+from .tasks import CATEGORIES, load_tasks
+
+
+def _tasks(args: argparse.Namespace):
+    ids = args.tasks.split(",") if getattr(args, "tasks", None) else None
+    cats = args.category.split(",") if getattr(args, "category", None) else None
+    return load_tasks(args.task_dir, ids=ids, categories=cats)
+
+
+def cmd_tasks(args: argparse.Namespace) -> int:
+    tasks = _tasks(args)
+    for t in tasks:
+        first = t.instruction.splitlines()[0]
+        print(f"{t.id:<5} {t.category:<15} {len(t.checks)} checks  {first[:80]}")
+    print(f"\n{len(tasks)} tasks")
+    return 0
+
+
+def cmd_validate(args: argparse.Namespace) -> int:
+    """Every task must pass under the oracle (solvable, checks correct) and fail under the
+    null agent (checks cannot be passed by doing nothing)."""
+    tasks = _tasks(args)
+    oracle, _ = run(OracleAgent, tasks, out_dir=None)
+    null, _ = run(NullAgent, tasks, out_dir=None)
+    bad = False
+    for r in oracle:
+        if not r["passed"]:
+            bad = True
+            print(f"FAIL oracle {r['task_id']}: " + "; ".join(c["detail"] for c in r["checks"] if not c["passed"]))
+    for r in null:
+        if r["passed"]:
+            bad = True
+            print(f"FAIL null agent passed {r['task_id']}: its checks are too weak")
+    print(f"oracle {sum(r['passed'] for r in oracle)}/{len(oracle)} passed, "
+          f"null {sum(r['passed'] for r in null)}/{len(null)} passed")
+    return 1 if bad else 0
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    tasks = _tasks(args)
+    if args.agent in ("oracle", "null"):
+        def factory():
+            return OracleAgent() if args.agent == "oracle" else NullAgent()
+    else:
+        if not args.model:
+            print("--model is required, e.g. --model groq:llama-3.3-70b-versatile", file=sys.stderr)
+            return 2
+        provider = make_provider(args.model, args.temperature)
+
+        def factory():
+            return ToolAgent(provider, planning=args.agent == "plan", memory=args.memory, history_window=args.window)
+
+    def progress(r):
+        mark = "pass" if r["passed"] else f"FAIL ({r['failure_mode']})"
+        print(f"  {r['task_id']} trial {r['trial']}: {mark}  [{r['steps']} steps]", flush=True)
+
+    results, path = run(factory, tasks, trials=args.trials, workers=args.workers, out_dir=args.out,
+                        run_id=args.run_id, on_result=progress)
+    print()
+    print(render(results).split("## By category")[0].strip())
+    print(f"\nfull report: {path / 'report.md'}")
+    return 0
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    print(render(load_results(args.run_dir)))
+    return 0
+
+
+def cmd_compare(args: argparse.Namespace) -> int:
+    print(compare({Path(d).name: load_results(d) for d in args.run_dirs}))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="crucible", description="Evaluation harness for tool-using LLM agents.")
+    p.add_argument("--task-dir", default=None, help="directory of task YAML files (default: ./tasks)")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    def filters(sp):
+        sp.add_argument("--tasks", help="comma-separated task ids")
+        sp.add_argument("--category", help="comma-separated categories: " + ", ".join(CATEGORIES))
+
+    filters(sub.add_parser("tasks", help="list tasks"))
+    filters(sub.add_parser("validate", help="check every task with the oracle and null agents"))
+    r = sub.add_parser("run", help="run an agent over the tasks")
+    filters(r)
+    r.add_argument("--model", help="provider:model, e.g. groq:llama-3.3-70b-versatile")
+    r.add_argument("--agent", choices=["react", "plan", "oracle", "null"], default="react")
+    r.add_argument("--memory", action="store_true", help="give the agent a remember tool and pinned notes")
+    r.add_argument("--window", type=int, default=None, help="keep only the last N steps in context")
+    r.add_argument("--trials", type=int, default=1)
+    r.add_argument("--workers", type=int, default=1)
+    r.add_argument("--temperature", type=float, default=0.0)
+    r.add_argument("--out", default="runs")
+    r.add_argument("--run-id", default=None)
+    rep = sub.add_parser("report", help="print the report for a run")
+    rep.add_argument("run_dir")
+    cmp_ = sub.add_parser("compare", help="compare runs side by side")
+    cmp_.add_argument("run_dirs", nargs="+")
+
+    args = p.parse_args(argv)
+    handlers = {"tasks": cmd_tasks, "validate": cmd_validate, "run": cmd_run, "report": cmd_report,
+                "compare": cmd_compare}
+    try:
+        return handlers[args.cmd](args)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

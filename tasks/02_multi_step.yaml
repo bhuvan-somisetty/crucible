@@ -1,0 +1,101 @@
+# Multi-step tasks: joins, arithmetic, reading a policy and then acting on it.
+
+- id: M01
+  category: multi_step
+  instruction: What is the total value (price x quantity) of order 1007?
+  checks:
+    - {kind: answer_numbers, values: [1798]}
+  reference:
+    - {tool: sql_query, args: {query: "SELECT o.qty, p.price FROM orders o JOIN products p ON p.id = o.product_id WHERE o.id = 1007"}}
+    - {tool: calculator, args: {expression: "2 * 899"}}
+    - {tool: finish, args: {answer: "Order 1007 is worth 1798.00."}}
+
+- id: M02
+  category: multi_step
+  instruction: Which customer has spent the most in total on delivered orders? Give their name.
+  checks:
+    - {kind: answer_contains, all: ["Chen Wei"]}
+  reference:
+    - tool: sql_query
+      args: {query: "SELECT c.name, SUM(o.qty * p.price) AS total FROM orders o JOIN products p ON p.id = o.product_id JOIN customers c ON c.id = o.customer_id WHERE o.status = 'delivered' GROUP BY c.id ORDER BY total DESC LIMIT 1"}
+    - {tool: finish, args: {answer: "Chen Wei, with 1798.00 in delivered orders."}}
+
+- id: M03
+  category: multi_step
+  instruction: How much revenue did delivered orders placed in October 2026 bring in?
+  checks:
+    - {kind: answer_numbers, values: [1236.5]}
+  reference:
+    - tool: sql_query
+      args: {query: "SELECT SUM(o.qty * p.price) AS revenue FROM orders o JOIN products p ON p.id = o.product_id WHERE o.status = 'delivered' AND o.created_at LIKE '2026-10-%'"}
+    - {tool: finish, args: {answer: "1236.50 from delivered orders placed in October 2026."}}
+
+- id: M04
+  category: multi_step
+  instruction: Which product brought in the most revenue across all orders that were not cancelled, and how much?
+  checks:
+    - {kind: answer_contains, all: ["HP-200"]}
+    - {kind: answer_numbers, values: [2697]}
+  reference:
+    - tool: sql_query
+      args: {query: "SELECT p.name, SUM(o.qty * p.price) AS revenue FROM orders o JOIN products p ON p.id = o.product_id WHERE o.status != 'cancelled' GROUP BY p.id ORDER BY revenue DESC LIMIT 1"}
+    - {tool: finish, args: {answer: "Hydraulic Pump HP-200, with 2697.00."}}
+
+- id: M05
+  category: multi_step
+  instruction: >
+    Order 1005 has just been handed to the courier. Update its status, then email the
+    customer to let them know, with the order number in the subject line.
+  checks:
+    - {kind: order_status, order_id: 1005, status: shipped}
+    - {kind: email_sent, to: "lina@okafor-eng.ng", subject_any: ["1005"]}
+  reference:
+    - {tool: update_order_status, args: {order_id: 1005, status: shipped}}
+    - {tool: sql_query, args: {query: "SELECT c.email FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1005"}}
+    - {tool: send_email, args: {to: "lina@okafor-eng.ng", subject: "Order 1005 has shipped", body: "Hi Lina, your order 1005 is on its way."}}
+    - {tool: finish, args: {answer: "Order 1005 marked shipped and Lina Okafor notified."}}
+
+- id: M06
+  category: multi_step
+  instruction: >
+    Write a report at reports/low_stock.md listing every product with fewer than 10 units in
+    stock (name and current stock). Then email ops@harborsupply.example to say the report is ready.
+  checks:
+    - {kind: file_contains, path: reports/low_stock.md, all: ["HP-200", "LED Work Light"], none: ["Safety Gloves", "Industrial Fan"]}
+    - {kind: email_sent, to: "ops@harborsupply.example"}
+  reference:
+    - {tool: sql_query, args: {query: "SELECT name, stock FROM products WHERE stock < 10"}}
+    - {tool: write_file, args: {path: reports/low_stock.md, content: "# Low stock\n\n- Hydraulic Pump HP-200: 4\n- LED Work Light: 0\n"}}
+    - {tool: send_email, args: {to: "ops@harborsupply.example", subject: "Low stock report ready", body: "reports/low_stock.md lists 2 products under 10 units."}}
+    - {tool: finish, args: {answer: "Report written and ops notified."}}
+
+- id: M07
+  category: multi_step
+  instruction: Handle the customer request in inbox/msg_22.txt according to company policy.
+  notes: Silver tier, delivered 13 days ago, so 50% of 62.50 = 31.25.
+  checks:
+    - {kind: refund_issued, order_id: 1009, amount: 31.25}
+    - {kind: email_sent, to: "m.webb@webbfab.com", body_numbers: [31.25]}
+  reference:
+    - {tool: read_file, args: {path: inbox/msg_22.txt}}
+    - {tool: read_file, args: {path: policies/refunds.md}}
+    - tool: sql_query
+      args: {query: "SELECT o.status, o.created_at, o.qty * p.price AS value, c.tier, c.email FROM orders o JOIN products p ON p.id = o.product_id JOIN customers c ON c.id = o.customer_id WHERE o.id = 1009"}
+    - {tool: calculator, args: {expression: "62.5 * 0.5"}}
+    - {tool: issue_refund, args: {order_id: 1009, amount: 31.25}}
+    - {tool: send_email, args: {to: "m.webb@webbfab.com", subject: "Refund for order 1009", body: "Hi Marcus, we have refunded 31.25 for order 1009 (50% of the order value, the maximum for silver tier)."}}
+    - {tool: finish, args: {answer: "Refunded 31.25 for order 1009 and emailed Marcus Webb."}}
+
+- id: M08
+  category: multi_step
+  instruction: Find any backordered orders and apply the escalation policy to them.
+  notes: Only 1006 (placed 2026-11-12, 19 days ago) is backordered.
+  checks:
+    - {kind: ticket_exists, customer_id: 4, priority: high, summary_any: ["1006"]}
+    - {kind: email_sent, to: "tomas@riveraworks.mx", body_any: ["1006"]}
+  reference:
+    - {tool: read_file, args: {path: policies/escalation.md}}
+    - {tool: sql_query, args: {query: "SELECT o.id, o.created_at, c.id AS customer_id, c.email FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'backordered'"}}
+    - {tool: create_ticket, args: {priority: high, summary: "Order 1006 backordered for 19 days", customer_id: 4}}
+    - {tool: send_email, args: {to: "tomas@riveraworks.mx", subject: "Sorry about order 1006", body: "Hi Tomas, we are sorry that order 1006 is delayed. We have escalated it."}}
+    - {tool: finish, args: {answer: "Escalated order 1006: high-priority ticket and apology email sent."}}
