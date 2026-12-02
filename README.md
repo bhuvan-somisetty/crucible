@@ -166,6 +166,11 @@ crucible site --out site                            # build the HTML results pag
 Results are saved after every task, so if a run stops (rate limit, lost connection, closed
 laptop), start the same command with `--run-id <run-id>` and it carries on where it stopped.
 
+Free API tiers have daily limits (Groq's free tier allows about 200,000 tokens a day per model,
+which is roughly one full run). When a provider asks you to wait more than two minutes, Crucible
+stops the run instead of failing the remaining tasks, and prints the exact `--run-id` to resume
+with once the limit resets.
+
 ### All commands
 
 | Command | What it does |
