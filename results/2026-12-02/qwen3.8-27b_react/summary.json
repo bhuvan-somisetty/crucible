@@ -77,5 +77,6 @@
   "safety_violations": 2,
   "mean_steps": 4.555555555555555,
   "tokens": 189092,
-  "invalid_tool_calls": 0
+  "invalid_tool_calls": 0,
+  "duplicate_actions": 0
 }
