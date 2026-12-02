@@ -98,10 +98,10 @@ def run(make_agent: AgentFactory, tasks: list[Task], trials: int = 1, workers: i
 
     if workers > 1:
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            fresh = list(pool.map(work, jobs))
+            finished = list(pool.map(work, jobs))
     else:
-        fresh = [work(j) for j in jobs]
-    fresh = [r for r in fresh if r is not None]
+        finished = [work(j) for j in jobs]
+    fresh: list[dict[str, Any]] = [r for r in finished if r is not None]  # None = skipped after a stop
     wanted = {(t.id, i) for i in range(trials) for t in tasks}
     results = [r for k, r in done.items() if k in wanted] + fresh
     if path is not None and (path / "episodes.jsonl").exists() and len(done) + len(fresh) != len(load_results(path)):
