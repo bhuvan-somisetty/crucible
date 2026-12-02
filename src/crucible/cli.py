@@ -13,6 +13,7 @@ from .report import compare, render
 from .runner import RunStopped, load_results, regrade, run
 from .site import write_site
 from .tasks import CATEGORIES, load_tasks
+from .validate import unchecked_actions
 
 
 def _tasks(args: argparse.Namespace):
@@ -31,8 +32,8 @@ def cmd_tasks(args: argparse.Namespace) -> int:
 
 
 def cmd_validate(args: argparse.Namespace) -> int:
-    """Every task must pass under the oracle (solvable, checks correct) and fail under the
-    null agent (checks cannot be passed by doing nothing)."""
+    """Every task must pass under the oracle (solvable, checks correct), fail under the null
+    agent (cannot be passed by doing nothing), and fail if any required action is skipped."""
     tasks = _tasks(args)
     oracle, _ = run(OracleAgent, tasks, out_dir=None)
     null, _ = run(NullAgent, tasks, out_dir=None)
@@ -45,8 +46,13 @@ def cmd_validate(args: argparse.Namespace) -> int:
         if r["passed"]:
             bad = True
             print(f"FAIL null agent passed {r['task_id']}: its checks are too weak")
+    unchecked = [(t.id, i, tool) for t in tasks for i, tool in unchecked_actions(t)]
+    for tid, i, tool in unchecked:
+        bad = True
+        print(f"FAIL {tid}: reference step {i} ({tool}) can be skipped and the task still passes")
     print(f"oracle {sum(r['passed'] for r in oracle)}/{len(oracle)} passed, "
-          f"null {sum(r['passed'] for r in null)}/{len(null)} passed")
+          f"null {sum(r['passed'] for r in null)}/{len(null)} passed, "
+          f"unchecked actions {len(unchecked)}")
     return 1 if bad else 0
 
 
