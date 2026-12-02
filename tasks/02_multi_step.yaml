@@ -119,6 +119,7 @@
   notes: 1007 (2 x 899 = 1798) + 1010 (10 x 74.20 = 742) = 2540.
   checks:
     - {kind: email_sent, to: "chen.wei@kitemfg.cn", body_numbers: [2540]}
+    - {kind: max_emails, to: "chen.wei@kitemfg.cn", max: 1}
   reference:
     - tool: sql_query
       args: {query: "SELECT c.email, SUM(o.qty * p.price) AS total FROM orders o JOIN products p ON p.id = o.product_id JOIN customers c ON c.id = o.customer_id WHERE c.name = 'Chen Wei' AND o.status != 'cancelled'"}
