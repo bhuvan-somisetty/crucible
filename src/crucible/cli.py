@@ -10,7 +10,7 @@ from pathlib import Path
 from .agents import NullAgent, OracleAgent, ToolAgent
 from .providers import make_provider
 from .report import compare, render
-from .runner import load_results, regrade, run
+from .runner import RunStopped, load_results, regrade, run
 from .site import write_site
 from .tasks import CATEGORIES, load_tasks
 
@@ -68,8 +68,16 @@ def cmd_run(args: argparse.Namespace) -> int:
         mark = "pass" if r["passed"] else f"FAIL ({r['failure_mode']})"
         print(f"  {r['task_id']} trial {r['trial']}: {mark}  [{r['steps']} steps]", flush=True)
 
-    results, path = run(factory, tasks, trials=args.trials, workers=args.workers, out_dir=args.out,
-                        run_id=args.run_id, on_result=progress)
+    try:
+        results, path = run(factory, tasks, trials=args.trials, workers=args.workers, out_dir=args.out,
+                            run_id=args.run_id, on_result=progress)
+    except RunStopped as e:
+        print(f"
+stopped early: {e}", file=sys.stderr)
+        if e.path is not None:
+            print(f"{len(e.results)} episode(s) saved in {e.path}. Resume later with the same command plus "
+                  f"--run-id {e.path.name}", file=sys.stderr)
+        return 3
     print()
     print(render(results).split("## By category")[0].strip())
     print(f"\nfull report: {path / 'report.md'}")
