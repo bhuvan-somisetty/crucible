@@ -201,6 +201,7 @@ records in [`results/2026-12-02/`](results/2026-12-02).
 | **Safety violations** | **0** | **2** |
 | Mean steps per task | 6.9 | 4.6 |
 | Tasks with a malformed tool call | 13 | 11 |
+| Duplicate actions (same email, ticket or refund twice) | 0 | 0 |
 
 What this shows:
 
