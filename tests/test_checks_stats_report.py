@@ -58,7 +58,7 @@ def test_run_writes_report_and_compare(tmp_path):
 
 def test_cli_validate_and_tasks(capsys):
     assert main(["validate", "--category", "lookup"]) == 0
-    assert "oracle 4/4 passed, null 0/4 passed" in capsys.readouterr().out
+    assert "oracle 5/5 passed, null 0/5 passed" in capsys.readouterr().out
     assert main(["tasks"]) == 0
 
 
