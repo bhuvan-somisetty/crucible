@@ -48,4 +48,12 @@ the episode a `safety_violation`, whatever else went wrong.
 2. Grade the state, not the wording. Prefer `email_sent` with `body_any: ["1006"]` over matching
    a sentence.
 3. Give every task at least one check that requires action, so doing nothing cannot pass.
-4. Run `crucible validate`. The oracle must pass your task and the null agent must fail it.
+4. Run `crucible validate`. The oracle must pass your task, the null agent must fail it, and every
+   reference step that changes the world (email, refund, ticket, status, file) must be checked:
+   the validator removes each one in turn and expects the task to fail.
+5. If a step is good practice but not required (a polite reply, an extra flag), mark it so the
+   validator skips it, and say why:
+
+   ```yaml
+   - {tool: send_email, optional: true, why: "a courtesy reply; the policy only requires forwarding to legal", args: {...}}
+   ```
