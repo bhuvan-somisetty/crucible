@@ -13,7 +13,7 @@ authors = [{ name = "Bhuvan Somisetty", email = "somisettybhuvan5@gmail.com" }]
 dependencies = ["httpx>=0.27", "pyyaml>=6.0"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6", "hypothesis>=6.100"]
+dev = ["pytest>=8", "ruff>=0.6", "hypothesis>=6.100", "mypy>=1.10", "types-PyYAML"]
 
 [project.scripts]
 crucible = "crucible.cli:main"
@@ -23,6 +23,12 @@ packages = ["src/crucible"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.10"
+check_untyped_defs = true
+warn_unused_ignores = true
+files = ["src/crucible"]
 
 [tool.ruff]
 line-length = 120
