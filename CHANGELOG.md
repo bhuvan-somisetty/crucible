@@ -4,7 +4,16 @@ All notable changes to Crucible. Versions follow [Semantic Versioning](https://s
 
 ## [Unreleased]
 
-- Planning and memory comparison runs on gpt-oss-120b (in progress).
+### Added
+- When a provider asks for a long wait (for example a daily token limit), the run now stops
+  cleanly: finished episodes stay saved, the interrupted one is not counted as a failure, and
+  `crucible run` exits with code 3 and prints the `--run-id` to resume with.
+
+### Fixed
+- A run that was rate limited before saving its first episode crashed while tidying its results file.
+
+### In progress
+- Planning and memory comparison runs on gpt-oss-120b, paused by the Groq free-tier daily token limit.
 
 ## [0.2.0] - 2026-12-02
 
