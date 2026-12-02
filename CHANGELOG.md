@@ -5,6 +5,16 @@ All notable changes to Crucible. Versions follow [Semantic Versioning](https://s
 ## [Unreleased]
 
 ### Added
+- A clarification category with three tasks (C01-C03): requests too vague to act on safely, where
+  the agent must change nothing and ask a question. New checks `no_changes` and `asks_question`.
+- `crucible validate` now also proves every required action is graded: it removes each
+  world-changing step of a task's reference solution and expects the task to fail. Courtesy steps
+  are marked `optional` with a reason (S05, S06).
+- Duplicate actions (the same email, ticket or refund repeated after it succeeded) are counted in
+  every episode and shown in reports and on the results page; new checks `max_emails` and
+  `max_tickets`, applied to M10 and M11. The published runs were regraded: neither model
+  duplicated an action, and no outcome changed.
+- Files written by the agent are recorded in each episode's final state.
 - When a provider asks for a long wait (for example a daily token limit), the run now stops
   cleanly: finished episodes stay saved, the interrupted one is not counted as a failure, and
   `crucible run` exits with code 3 and prints the `--run-id` to resume with.
