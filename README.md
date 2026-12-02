@@ -12,6 +12,8 @@ every score comes with a confidence interval.
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
+**Live results page:** https://bhuvan-somisetty.github.io/crucible/
+
 ## ✦ At a glance
 
 | | |
@@ -158,6 +160,7 @@ Each run creates a folder under `runs/`:
 crucible report runs/<run-id>                       # print a report again
 crucible compare runs/<run-a> runs/<run-b>          # compare runs side by side
 crucible regrade runs/<run-id>                      # re-score a saved run without calling the model
+crucible site --out site                            # build the HTML results page from results/
 ```
 
 Results are saved after every task, so if a run stops (rate limit, lost connection, closed
@@ -173,6 +176,7 @@ laptop), start the same command with `--run-id <run-id>` and it carries on where
 | `crucible report <run>` | print the report for a saved run |
 | `crucible compare <runs...>` | side-by-side table of several runs |
 | `crucible regrade <runs...>` | re-score saved runs with the current grading, without calling any model |
+| `crucible site` | build the HTML results page (published automatically to GitHub Pages) |
 
 ## ✦ Results
 
