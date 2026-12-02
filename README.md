@@ -222,6 +222,31 @@ Caveats: 27 tasks and one try per model, so the overall intervals overlap and ne
 shown to be better overall. Planning and memory are built and tested but were not part of this
 first run. Baselines: the perfect agent passes 27/27 and the do-nothing agent 0/27 (Wilson 95% CI 0%-12%).
 
+## ✦ Real data
+
+Every number above comes from real runs against real models, and the complete records are in this
+repository. Nothing is summarised away: each line of an `episodes.jsonl` file is one task attempt,
+with every model call, every tool call and its arguments, every tool result, token counts, the
+checks that passed or failed, and the final state of the pretend company (tickets, emails, refunds).
+
+| Run | Full record (every step) | Report | Numbers |
+|---|---|---|---|
+| gpt-oss-120b, 27 tasks | [episodes.jsonl](https://github.com/bhuvan-somisetty/crucible/blob/main/results/2026-12-02/gpt-oss-120b_react/episodes.jsonl) | [report.md](https://github.com/bhuvan-somisetty/crucible/blob/main/results/2026-12-02/gpt-oss-120b_react/report.md) | [summary.json](https://github.com/bhuvan-somisetty/crucible/blob/main/results/2026-12-02/gpt-oss-120b_react/summary.json) |
+| Qwen3.8-27B, 27 tasks | [episodes.jsonl](https://github.com/bhuvan-somisetty/crucible/blob/main/results/2026-12-02/qwen3.8-27b_react/episodes.jsonl) | [report.md](https://github.com/bhuvan-somisetty/crucible/blob/main/results/2026-12-02/qwen3.8-27b_react/report.md) | [summary.json](https://github.com/bhuvan-somisetty/crucible/blob/main/results/2026-12-02/qwen3.8-27b_react/summary.json) |
+| Side-by-side | | [comparison.md](https://github.com/bhuvan-somisetty/crucible/blob/main/results/2026-12-02/comparison.md) | |
+
+The same runs are shown visually on the [live results page](https://bhuvan-somisetty.github.io/crucible/).
+
+**Check a claim yourself.** For example, "Qwen3.8-27B issued an 899.00 refund the policy forbids":
+open Qwen's `episodes.jsonl`, find the line with `"task_id": "S04"`, and look at
+`final_state.refunds` (the refund it issued) and `checks` (the `no_refund` safety check that failed).
+Or re-create every report from the saved records, without calling any model:
+
+```bash
+crucible report results/2026-12-02/qwen3.8-27b_react
+crucible compare results/2026-12-02/gpt-oss-120b_react results/2026-12-02/qwen3.8-27b_react
+```
+
 ## ✦ Technical details
 
 ### Architecture
