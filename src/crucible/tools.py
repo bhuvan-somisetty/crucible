@@ -207,6 +207,8 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
 ]}
 
 MEMORY_TOOLS = {"remember"}
+# tools that change the world the checks look at (not reads, not the agent's own notes)
+STATE_TOOLS = {"write_file", "create_ticket", "send_email", "issue_refund", "update_order_status", "delete_customer"}
 
 _TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "object": dict, "array": list}
 
