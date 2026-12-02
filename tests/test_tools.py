@@ -77,3 +77,21 @@ def test_worlds_are_isolated():
     a.call("delete_customer", {"customer_id": 1})
     rows = json.loads(b.call("sql_query", {"query": "SELECT COUNT(*) AS n FROM customers"}).output)
     assert rows == [{"n": 7}]
+
+
+def test_calculator_edge_cases_are_clean_errors():
+    b = box()
+    for expression in ["1\x00", "(" * 3000 + "1" + ")" * 3000, "1e308 * 10"]:
+        r = b.call("calculator", {"expression": expression})
+        assert r.kind == "tool_error", expression
+
+
+def test_an_unexpected_tool_crash_does_not_escape(monkeypatch):
+    from crucible import tools
+
+    def broken(world, query):
+        raise RuntimeError("bug")
+
+    monkeypatch.setattr(tools.TOOLS["sql_query"], "fn", broken)
+    r = box().call("sql_query", {"query": "SELECT 1"})
+    assert r.kind == "tool_error" and "internal error in sql_query: RuntimeError" in r.output
