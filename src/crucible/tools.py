@@ -285,6 +285,8 @@ class ToolBox:
             out = tool.fn(self.world, **clean)
         except ToolError as e:
             return CallResult(name, clean, f"error: {e}", True, "tool_error")
+        except Exception as e:  # a bug in a tool must not end the run; the agent sees an error instead
+            return CallResult(name, clean, f"error: internal error in {name}: {type(e).__name__}", True, "tool_error")
         text = out if isinstance(out, str) else json.dumps(out, default=str)
         if len(text) > MAX_RESULT_CHARS:
             text = text[:MAX_RESULT_CHARS] + " ...[truncated]"
