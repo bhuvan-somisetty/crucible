@@ -6,12 +6,15 @@ the agent loop can be tested without a network or an API key."""
 from __future__ import annotations
 
 import json
+import logging
 import os
 import time
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 import httpx
+
+log = logging.getLogger("crucible")
 
 PRESETS: dict[str, tuple[str, str | None]] = {
     "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY"),
@@ -86,6 +89,7 @@ class OpenAICompatProvider:
             except httpx.HTTPError as e:
                 if attempt == self.max_retries:
                     raise ProviderError(f"network error: {e}") from None
+                reason = f"network error ({type(e).__name__})"
             else:
                 if r.status_code == 200:
                     return parse_completion(r.json())
@@ -101,6 +105,9 @@ class OpenAICompatProvider:
                 retry_after = r.headers.get("retry-after")
                 if retry_after and retry_after.replace(".", "", 1).isdigit():
                     delay = max(delay, float(retry_after))
+                reason = f"HTTP {r.status_code}"
+            log.warning("%s: %s, retry %d/%d in %.0fs", self.model, reason, attempt + 1, self.max_retries,
+                        min(delay, 60))
             time.sleep(min(delay, 60))
             delay *= 2
         raise ProviderError("unreachable")
