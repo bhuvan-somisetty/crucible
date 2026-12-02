@@ -14,11 +14,22 @@ from typing import Any
 
 from .checks import Outcome
 from .failures import classify, signals
+from .providers import RateLimited
 from .tasks import Task
 from .tools import ToolBox
 from .world import World
 
 AgentFactory = Callable[[], Any]  # returns a fresh agent with .label and .run(task, toolbox)
+
+
+class RunStopped(RuntimeError):
+    """A run was stopped early (for example by a provider rate limit). Finished episodes are saved;
+    running again with the same run id resumes it."""
+
+    def __init__(self, reason: str, path: Path | None, results: list[dict[str, Any]]):
+        super().__init__(reason)
+        self.path = path
+        self.results = results
 
 
 def run_episode(agent: Any, task: Task, trial: int = 0) -> dict[str, Any]:
@@ -66,9 +77,18 @@ def run(make_agent: AgentFactory, tasks: list[Task], trials: int = 1, workers: i
                     if r["failure_mode"] != "provider_error"}
     jobs = [(t, i) for i in range(trials) for t in tasks if (t.id, i) not in done]
     lock = threading.Lock()
+    stop = threading.Event()
+    stopped: list[RateLimited] = []
 
-    def work(job: tuple[Task, int]) -> dict[str, Any]:
-        result = run_episode(make_agent(), job[0], job[1])
+    def work(job: tuple[Task, int]) -> dict[str, Any] | None:
+        if stop.is_set():
+            return None
+        try:
+            result = run_episode(make_agent(), job[0], job[1])
+        except RateLimited as e:
+            stop.set()
+            stopped.append(e)
+            return None
         if path is not None:
             with lock, open(path / "episodes.jsonl", "a", encoding="utf-8") as f:
                 f.write(json.dumps(result, default=str) + "\n")
@@ -81,6 +101,7 @@ def run(make_agent: AgentFactory, tasks: list[Task], trials: int = 1, workers: i
             fresh = list(pool.map(work, jobs))
     else:
         fresh = [work(j) for j in jobs]
+    fresh = [r for r in fresh if r is not None]
     wanted = {(t.id, i) for i in range(trials) for t in tasks}
     results = [r for k, r in done.items() if k in wanted] + fresh
     if path is not None and len(done) + len(fresh) != len(load_results(path)):
@@ -94,6 +115,8 @@ def run(make_agent: AgentFactory, tasks: list[Task], trials: int = 1, workers: i
         from .report import summarize, write_report
         (path / "summary.json").write_text(json.dumps(summarize(results), indent=2), encoding="utf-8")
         write_report(results, path / "report.md")
+    if stopped:
+        raise RunStopped(str(stopped[0]), path, results)
     return results, path
 
 
