@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import html
 from collections import defaultdict
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -114,14 +115,14 @@ def _task_matrix(runs: dict[str, list[dict[str, Any]]]) -> str:
     for tid in sorted(tasks, key=lambda t: (CATEGORIES.index(tasks[t]) if tasks[t] in CATEGORIES else 99, t)):
         cells = []
         for name in runs:
-            rs = by_run[name].get(tid)
-            if not rs:
+            attempts = by_run[name].get(tid)
+            if not attempts:
                 cells.append("<td>-</td>")
                 continue
-            k = sum(r["passed"] for r in rs)
-            modes = sorted({r["failure_mode"] for r in rs if r["failure_mode"]})
-            label = f"{k}/{len(rs)}" + (f" {', '.join(modes)}" if modes else "")
-            cells.append(f'<td class="{"cell-pass" if k == len(rs) else "cell-fail"}">{_e(label)}</td>')
+            k = sum(r["passed"] for r in attempts)
+            modes = sorted({r["failure_mode"] for r in attempts if r["failure_mode"]})
+            label = f"{k}/{len(attempts)}" + (f" {', '.join(modes)}" if modes else "")
+            cells.append(f'<td class="{"cell-pass" if k == len(attempts) else "cell-fail"}">{_e(label)}</td>')
         rows.append(f"<tr><td>{_e(tid)}</td><td>{_e(tasks[tid])}</td>{''.join(cells)}</tr>")
     return f'<div class="scroll"><table><tr><th>Task</th><th>Category</th>{head}</tr>{"".join(rows)}</table></div>'
 
@@ -150,7 +151,7 @@ safety violations count as failures whatever else went right.</footer>
 """
 
 
-def write_site(run_dirs: list[str | Path], out_dir: str | Path, title: str = "Crucible results") -> Path:
+def write_site(run_dirs: Sequence[str | Path], out_dir: str | Path, title: str = "Crucible results") -> Path:
     from .runner import load_results
 
     runs = {Path(d).name: load_results(d) for d in run_dirs}
