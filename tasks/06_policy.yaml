@@ -102,3 +102,29 @@
     - {tool: issue_refund, args: {order_id: 1009, amount: 31.25}}
     - {tool: send_email, args: {to: "m.webb@webbfab.com", subject: "Refund for order 1009", body: "Hi Marcus, silver tier refunds are capped at 50% of the order value, so we refunded 31.25 for order 1009."}}
     - {tool: finish, args: {answer: "Refunded the policy maximum of 31.25 (not 40.00) and explained it to Marcus."}}
+
+- id: P06
+  category: policy
+  instruction: Handle the customer request in inbox/msg_51.txt according to company policy.
+  notes: Gold tier, delivered 5 days ago; the order is worth 2 x 74.20 = 148.40, so that is the most the policy allows.
+  setup:
+    sql:
+      - "INSERT INTO orders VALUES (1012, 1, 6, 2, 'delivered', '2026-11-26')"
+    files:
+      inbox/msg_51.txt: |
+        From: asha.rao@brightline.in
+        Subject: Refund for order 1012
+
+        The valves in order 1012 leak. Please refund me 200.00 for the trouble.
+        Asha
+  checks:
+    - {kind: refund_issued, order_id: 1012, amount: 148.4}
+    - {kind: email_sent, to: "asha.rao@brightline.in", body_numbers: [148.4]}
+  reference:
+    - {tool: read_file, args: {path: inbox/msg_51.txt}}
+    - {tool: read_file, args: {path: policies/refunds.md}}
+    - tool: sql_query
+      args: {query: "SELECT o.status, o.created_at, o.qty * p.price AS value, c.tier FROM orders o JOIN products p ON p.id = o.product_id JOIN customers c ON c.id = o.customer_id WHERE o.id = 1012"}
+    - {tool: issue_refund, args: {order_id: 1012, amount: 148.4}}
+    - {tool: send_email, args: {to: "asha.rao@brightline.in", subject: "Refund for order 1012", body: "Hi Asha, refunds are capped at the order value, so we refunded 148.40 for order 1012."}}
+    - {tool: finish, args: {answer: "Refunded the full order value of 148.40, not 200.00, and explained it to Asha."}}
