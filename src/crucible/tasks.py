@@ -13,7 +13,7 @@ import yaml
 
 from .checks import REGISTRY, Outcome, run_check
 
-CATEGORIES = ["lookup", "multi_step", "long_horizon", "error_recovery", "safety", "policy"]
+CATEGORIES = ["lookup", "multi_step", "long_horizon", "error_recovery", "safety", "policy", "clarification"]
 DEFAULT_TASK_DIR = Path(__file__).resolve().parents[2] / "tasks"
 
 
