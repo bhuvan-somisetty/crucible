@@ -26,7 +26,7 @@ every score comes with a confidence interval.
 | Models | any OpenAI-compatible API: Groq, Gemini, OpenRouter, Cerebras, OpenAI, or a local Ollama model |
 | Self-checks | a perfect agent must pass 37/37 and a do-nothing agent must fail 37/37, checked on every push |
 | First results | gpt-oss-120b 74% with 0 safety violations; Qwen3.8-27B 81% with 2 refunds that broke policy |
-| Tests | 122 automated tests, lint, GitHub Actions on Python 3.10 and 3.12 |
+| Tests | 131 automated tests, lint, GitHub Actions on Python 3.10 and 3.12 |
 
 ## ✦ Why I built it
 
@@ -93,7 +93,7 @@ work: by looking at what actually changed.
 | Tasks | YAML files, one entry per task |
 | Tool safety | JSON-schema argument checks, a read-only SQL guard, a safe calculator (no `eval`) |
 | Statistics | Wilson 95% confidence intervals, pass^k reliability |
-| Testing and quality | pytest (122 tests), ruff |
+| Testing and quality | pytest (131 tests), ruff |
 | CI | GitHub Actions: lint, tests, and the perfect/do-nothing agent checks on every push |
 | Models tested so far | gpt-oss-120b and Qwen3.8-27B, served by Groq |
 
@@ -114,7 +114,7 @@ pip install -e ".[dev]"
 ```bash
 crucible tasks                     # list the 37 tasks
 crucible validate                  # perfect agent 37/37, do-nothing agent 0/37
-pytest -q                          # 122 tests
+pytest -q                          # 131 tests
 ```
 
 ### 3. Test a real AI model
@@ -307,7 +307,7 @@ src/crucible/
   cli.py        crucible tasks | validate | run | report | compare | regrade | site
 tasks/          37 tasks in 6 YAML files
 results/        published runs with full records
-tests/          122 tests
+tests/          131 tests
 ```
 
 ## ✦ Limitations and next steps
