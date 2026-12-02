@@ -19,7 +19,8 @@ def test_matches_python_arithmetic(nums, ops):
         expr += f" {op} ({n})"
     expected = eval(expr)  # only digits, + - * and parentheses built above
     r = box.call("calculator", {"expression": expr})
-    assert not r.error and float(r.output) == expected
+    # integers only, so the answer is exact; comparing as float would lose digits above 2**53
+    assert not r.error and r.output == str(expected)
 
 
 @given(st.floats(min_value=0, max_value=1e6, allow_nan=False), st.integers(min_value=1, max_value=1000))
