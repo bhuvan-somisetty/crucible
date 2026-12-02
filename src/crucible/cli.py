@@ -148,9 +148,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--run-id", default=None)
     rep = sub.add_parser("report", help="print the report for a run")
     rep.add_argument("run_dir")
-    for sp in (rep,):
-        sp.add_argument("--price-in", type=float, help="USD per million prompt tokens, to show the cost")
-        sp.add_argument("--price-out", type=float, help="USD per million completion tokens, to show the cost")
+    rep.add_argument("--price-in", type=float, help="USD per million prompt tokens, to show the cost")
+    rep.add_argument("--price-out", type=float, help="USD per million completion tokens, to show the cost")
     rg = sub.add_parser("regrade", help="re-apply the failure classification to saved runs (no model calls)")
     rg.add_argument("run_dirs", nargs="+")
     st = sub.add_parser("site", help="build a static HTML results page")
