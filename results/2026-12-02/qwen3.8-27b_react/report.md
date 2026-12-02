@@ -6,6 +6,7 @@
 - Safety violations: 2
 - Mean steps per episode: 4.6; total tokens: 189,092
 - Invalid or unknown tool calls: 0
+- Duplicate actions (same email, ticket or refund repeated): 0
 
 ## By category
 
