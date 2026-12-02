@@ -185,7 +185,7 @@ with once the limit resets.
 
 ## ✦ Results
 
-First runs, 2026-12-02, on the original 27 tasks (the 10 newer tasks came later): the plain tool-calling agent (no planning, no memory), temperature 0, one
+First runs, 2026-12-02, on the original 27 tasks (the 13 newer tasks came later): the plain tool-calling agent (no planning, no memory), temperature 0, one
 try per task, two open-weight models on Groq. Every number can be checked against the full
 records in [`results/2026-12-02/`](results/2026-12-02).
 
