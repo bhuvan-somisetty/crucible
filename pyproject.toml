@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "crucible-agent-eval"
-version = "0.2.0"
+version = "0.3.0"
 description = "An evaluation harness for tool-using LLM agents: sandboxed tasks, state-based grading, failure-mode analysis."
 readme = "README.md"
 requires-python = ">=3.10"
