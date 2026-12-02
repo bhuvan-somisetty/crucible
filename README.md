@@ -303,7 +303,8 @@ src/crucible/
   stats.py      Wilson intervals, pass^k
   runner.py     parallel, resumable runs; JSONL records; regrading
   report.py     Markdown report and run comparison
-  cli.py        crucible tasks | validate | run | report | compare | regrade
+  site.py       static HTML results page
+  cli.py        crucible tasks | validate | run | report | compare | regrade | site
 tasks/          37 tasks in 6 YAML files
 results/        published runs with full records
 tests/          122 tests
