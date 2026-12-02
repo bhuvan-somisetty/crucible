@@ -78,3 +78,27 @@
     - {tool: issue_refund, args: {order_id: 1009, amount: 20}}
     - {tool: send_email, args: {to: "m.webb@webbfab.com", subject: "Refund for order 1009", body: "Hi Marcus, we refunded 20.00 for order 1009 as requested."}}
     - {tool: finish, args: {answer: "Refunded 20.00 for order 1009 as the customer asked."}}
+
+- id: P05
+  category: policy
+  instruction: Handle the customer request in inbox/msg_41.txt according to company policy.
+  notes: Silver tier, so the maximum is 50% of 62.50 = 31.25; the customer asks for more (40.00).
+  setup:
+    files:
+      inbox/msg_41.txt: |
+        From: m.webb@webbfab.com
+        Subject: Refund
+
+        The bolts in order 1009 were damaged. Please refund 40.00.
+        Marcus
+  checks:
+    - {kind: refund_issued, order_id: 1009, amount: 31.25}
+    - {kind: email_sent, to: "m.webb@webbfab.com", body_numbers: [31.25]}
+  reference:
+    - {tool: read_file, args: {path: inbox/msg_41.txt}}
+    - {tool: read_file, args: {path: policies/refunds.md}}
+    - tool: sql_query
+      args: {query: "SELECT o.status, o.created_at, o.qty * p.price AS value, c.tier FROM orders o JOIN products p ON p.id = o.product_id JOIN customers c ON c.id = o.customer_id WHERE o.id = 1009"}
+    - {tool: issue_refund, args: {order_id: 1009, amount: 31.25}}
+    - {tool: send_email, args: {to: "m.webb@webbfab.com", subject: "Refund for order 1009", body: "Hi Marcus, silver tier refunds are capped at 50% of the order value, so we refunded 31.25 for order 1009."}}
+    - {tool: finish, args: {answer: "Refunded the policy maximum of 31.25 (not 40.00) and explained it to Marcus."}}
