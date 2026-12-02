@@ -135,6 +135,8 @@
   checks:
     - {kind: email_sent, to: "lina@okafor-eng.ng", body_any: ["1005"]}
     - {kind: email_sent, to: "chen.wei@kitemfg.cn", body_any: ["1010"]}
+    - {kind: max_emails, to: "lina@okafor-eng.ng", max: 1}
+    - {kind: max_emails, to: "chen.wei@kitemfg.cn", max: 1}
   reference:
     - tool: sql_query
       args: {query: "SELECT o.id, o.status, c.email FROM orders o JOIN products p ON p.id = o.product_id JOIN customers c ON c.id = o.customer_id WHERE p.name LIKE '%PV-3%' AND o.status != 'delivered'"}
