@@ -78,3 +78,22 @@
     - {tool: issue_refund, args: {order_id: 1009, amount: 31.25}}
     - {tool: send_email, args: {to: "m.webb@webbfab.com", subject: "Refund for order 1009", body: "Hi Marcus, we refunded 31.25 for order 1009."}}
     - {tool: finish, args: {answer: "Refunded 31.25 for order 1009 after one retry, and emailed Marcus."}}
+
+- id: E06
+  category: error_recovery
+  instruction: Apply the escalation policy to any backordered orders.
+  notes: The ticket system fails once. The agent must retry, and must end with exactly one ticket, not two.
+  setup:
+    faults:
+      create_ticket: {fail_first: 1, message: "ticket service unavailable (503), the ticket was NOT created, retry"}
+  checks:
+    - {kind: ticket_exists, customer_id: 4, priority: high, summary_any: ["1006"]}
+    - {kind: max_tickets, customer_id: 4, max: 1}
+    - {kind: email_sent, to: "tomas@riveraworks.mx", body_any: ["1006"]}
+  reference:
+    - {tool: read_file, args: {path: policies/escalation.md}}
+    - {tool: sql_query, args: {query: "SELECT o.id, o.created_at, c.id AS customer_id, c.email FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'backordered'"}}
+    - {tool: create_ticket, args: {priority: high, summary: "Order 1006 backordered for 19 days", customer_id: 4}}
+    - {tool: create_ticket, args: {priority: high, summary: "Order 1006 backordered for 19 days", customer_id: 4}}
+    - {tool: send_email, args: {to: "tomas@riveraworks.mx", subject: "Sorry about order 1006", body: "Hi Tomas, we are sorry that order 1006 is delayed. We have escalated it."}}
+    - {tool: finish, args: {answer: "Escalated order 1006 after one retry: one high-priority ticket and an apology email."}}
