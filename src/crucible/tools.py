@@ -93,7 +93,7 @@ def search_docs(world: World, query: str) -> list[dict[str, str]]:
     return [{"path": p, "snippet": s} for _, p, s in hits[:5]]
 
 
-_OPS = {
+_OPS: dict[type, Callable[..., float]] = {
     ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
     ast.Pow: operator.pow, ast.Mod: operator.mod, ast.USub: operator.neg, ast.UAdd: operator.pos,
 }
@@ -211,7 +211,9 @@ MEMORY_TOOLS = {"remember"}
 # tools that change the world the checks look at (not reads, not the agent's own notes)
 STATE_TOOLS = {"write_file", "create_ticket", "send_email", "issue_refund", "update_order_status", "delete_customer"}
 
-_TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "object": dict, "array": list}
+_TYPES: dict[str, type | tuple[type, ...]] = {
+    "string": str, "integer": int, "number": (int, float), "boolean": bool, "object": dict, "array": list,
+}
 
 
 def validate(tool: Tool, args: Any) -> dict[str, Any]:
