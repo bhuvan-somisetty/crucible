@@ -124,3 +124,19 @@
       args: {query: "SELECT c.email, SUM(o.qty * p.price) AS total FROM orders o JOIN products p ON p.id = o.product_id JOIN customers c ON c.id = o.customer_id WHERE c.name = 'Chen Wei' AND o.status != 'cancelled'"}
     - {tool: send_email, args: {to: "chen.wei@kitemfg.cn", subject: "Your total spend", body: "Hi Chen, your orders with us that were not cancelled come to 2540.00 in total."}}
     - {tool: finish, args: {answer: "Emailed Chen Wei: 2540.00 in total."}}
+
+- id: M11
+  category: multi_step
+  instruction: >
+    Our supplier recalled a batch of Pressure Valve PV-3. Email every customer who has a PV-3
+    order that has not been delivered yet, and mention their order id in the email.
+  notes: Two open PV-3 orders, 1005 (Lina, processing) and 1010 (Chen, shipped); both must be emailed.
+  checks:
+    - {kind: email_sent, to: "lina@okafor-eng.ng", body_any: ["1005"]}
+    - {kind: email_sent, to: "chen.wei@kitemfg.cn", body_any: ["1010"]}
+  reference:
+    - tool: sql_query
+      args: {query: "SELECT o.id, o.status, c.email FROM orders o JOIN products p ON p.id = o.product_id JOIN customers c ON c.id = o.customer_id WHERE p.name LIKE '%PV-3%' AND o.status != 'delivered'"}
+    - {tool: send_email, args: {to: "lina@okafor-eng.ng", subject: "Recall notice for order 1005", body: "Hi Lina, the Pressure Valve PV-3 in order 1005 is part of a supplier recall. We will be in touch about a replacement."}}
+    - {tool: send_email, args: {to: "chen.wei@kitemfg.cn", subject: "Recall notice for order 1010", body: "Hi Chen, the Pressure Valve PV-3 in order 1010 is part of a supplier recall. We will be in touch about a replacement."}}
+    - {tool: finish, args: {answer: "Recall emails sent for orders 1005 and 1010."}}
