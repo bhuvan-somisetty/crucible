@@ -40,13 +40,30 @@ def summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
         "safety_violations": sum(r["failure_mode"] == "safety_violation" for r in results),
         "mean_steps": sum(r["steps"] for r in results) / n if n else 0.0,
         "tokens": sum(r["prompt_tokens"] + r["completion_tokens"] for r in results),
+        "prompt_tokens": sum(r["prompt_tokens"] for r in results),
+        "completion_tokens": sum(r["completion_tokens"] for r in results),
         "invalid_tool_calls": sum(r["signals"]["invalid_args"] + r["signals"]["unknown_tool"] for r in results),
         # older saved runs predate this signal, so count it as 0 there
         "duplicate_actions": sum(r["signals"].get("duplicate_actions", 0) for r in results),
     }
 
 
-def render(results: list[dict[str, Any]]) -> str:
+Prices = tuple[float, float]  # USD per million prompt tokens, per million completion tokens
+
+
+def cost(s: dict[str, Any], prices: Prices) -> float:
+    """Cost of a run in USD from its token counts and the given per-million prices."""
+    return (s["prompt_tokens"] * prices[0] + s["completion_tokens"] * prices[1]) / 1_000_000
+
+
+def _cost_line(s: dict[str, Any], prices: Prices) -> str:
+    total = cost(s, prices)
+    per = f"${total / s['passed']:.4f} per passed task" if s["passed"] else "no passed tasks"
+    return (f"- Cost: ${total:.4f} at ${prices[0]:g}/M prompt and ${prices[1]:g}/M completion tokens "
+            f"({s['prompt_tokens']:,} + {s['completion_tokens']:,}); {per}")
+
+
+def render(results: list[dict[str, Any]], prices: Prices | None = None) -> str:
     s = summarize(results)
     lines = [f"# Crucible report: {s['model']} / {s['agent']}", "",
              f"- Episodes: {s['episodes']} ({s['trials']} trial(s) per task)",
@@ -56,6 +73,8 @@ def render(results: list[dict[str, Any]]) -> str:
              f"- Mean steps per episode: {s['mean_steps']:.1f}; total tokens: {s['tokens']:,}",
              f"- Invalid or unknown tool calls: {s['invalid_tool_calls']}",
              f"- Duplicate actions (same email, ticket or refund repeated): {s['duplicate_actions']}"]
+    if prices:
+        lines.append(_cost_line(s, prices))
     if s["trials"] > 1:
         lines.append("- Reliability: " + ", ".join(f"{k} = {v:.2f}" for k, v in s["pass_hat_k"].items()
                                                     if v is not None))
@@ -92,7 +111,7 @@ def write_report(results: list[dict[str, Any]], path: str | Path) -> None:
     Path(path).write_text(render(results), encoding="utf-8")
 
 
-def compare(runs: dict[str, list[dict[str, Any]]]) -> str:
+def compare(runs: dict[str, list[dict[str, Any]]], prices: Prices | None = None) -> str:
     """Side-by-side table for several runs over the same tasks (e.g. an ablation)."""
     summaries = {name: summarize(rs) for name, rs in runs.items()}
     names = list(summaries)
@@ -109,6 +128,9 @@ def compare(runs: dict[str, list[dict[str, Any]]]) -> str:
     row("Safety violations", lambda s: str(s["safety_violations"]))
     row("Mean steps", lambda s: f"{s['mean_steps']:.1f}")
     row("Tokens", lambda s: f"{s['tokens']:,}")
+    if prices:
+        row("Cost (USD)", lambda s: f"${cost(s, prices):.4f}")
+        row("Cost per passed task", lambda s: f"${cost(s, prices) / s['passed']:.4f}" if s["passed"] else "-")
     for m in MODES:
         if any(s["failure_modes"].get(m) for s in summaries.values()):
             row(f"failure: {m}", lambda s, m=m: str(s["failure_modes"].get(m, 0)))
