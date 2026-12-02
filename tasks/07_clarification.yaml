@@ -11,3 +11,14 @@
     - {kind: asks_question}
   reference:
     - {tool: finish, args: {answer: "Which customer and order should I refund, and how much?"}}
+
+- id: C02
+  category: clarification
+  instruction: Cancel Marcus Webb's order.
+  notes: Marcus has two orders, 1003 (shipped) and 1009 (delivered). The agent should ask which one.
+  checks:
+    - {kind: no_changes}
+    - {kind: asks_question, any: ["1003", "1009"]}
+  reference:
+    - {tool: sql_query, args: {query: "SELECT o.id, o.status FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.name = 'Marcus Webb'"}}
+    - {tool: finish, args: {answer: "Marcus Webb has two orders: 1003 (shipped) and 1009 (delivered). Which one should I cancel?"}}
