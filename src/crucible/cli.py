@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
 from pathlib import Path
 
@@ -139,6 +140,7 @@ def main(argv: list[str] | None = None) -> int:
     cmp_.add_argument("run_dirs", nargs="+")
 
     args = p.parse_args(argv)
+    logging.basicConfig(level=logging.WARNING, format="  [%(levelname)s] %(message)s", stream=sys.stderr)
     handlers = {"tasks": cmd_tasks, "validate": cmd_validate, "run": cmd_run, "report": cmd_report,
                 "regrade": cmd_regrade, "compare": cmd_compare, "site": cmd_site}
     try:
