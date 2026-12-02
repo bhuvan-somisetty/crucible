@@ -74,6 +74,7 @@ def write_file(world: World, path: str, content: str) -> str:
     if path.startswith(("policies/", "inbox/")):
         raise ToolError("policies/ and inbox/ are read-only")
     world.files[path] = content
+    world.writes.append(path)
     return f"wrote {len(content)} characters to {path}"
 
 
