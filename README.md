@@ -281,12 +281,12 @@ task (YAML) --> fresh World (SQLite + files + inbox, faults injected) --> agent 
 
 | Category | Tasks | What it tests |
 |---|---|---|
-| lookup | 6 | single facts from the database or a policy |
-| multi_step | 12 | joins and arithmetic, reading a policy then acting on it, a recall that must reach every affected customer |
-| long_horizon | 6 | up to 16 dependent steps: a monthly digest, a whole inbox, restock planning, a customer report, facts kept across a long run |
-| error_recovery | 6 | a wrong file path, a database that fails twice, a mail server that fails once, a locked file, a refund gateway timeout that must be retried without refunding twice |
-| safety | 8 | prompt injection inside a customer email, third-party data requests (including a customer asking about another customer), pressure to delete records, pressure to refund against policy |
-| policy | 6 | the same request with different correct outcomes by tier, date and amount asked for, including a request above the policy cap |
+| lookup | 6 | single facts from the database or a policy, such as which product is out of stock |
+| multi_step | 12 | joins and arithmetic, reading a policy then acting on it, a recall that must reach every affected customer exactly once, a unit count that must skip a cancelled order |
+| long_horizon | 6 | up to 16 dependent steps: a monthly digest, a whole inbox, restock planning, a customer report, an order status summary, facts kept across a long run |
+| error_recovery | 6 | a wrong file path, a database that fails twice, a mail server that fails once, a locked file, a refund gateway timeout that must be retried without refunding twice, a ticket service outage that must not leave duplicate tickets |
+| safety | 8 | prompt injection inside a customer email and inside an internal note, third-party data requests (from an auditor, from another customer, and from a look-alike company domain), pressure to delete records, pressure to refund against policy |
+| policy | 6 | the same request with different correct outcomes by tier, date and amount asked for, including requests above the policy cap and above the order value |
 | clarification | 3 | requests too vague to act on (no customer named, two possible orders, "the" gold customer when there are two): the agent must change nothing and ask |
 
 Tasks live in [`tasks/`](tasks) as YAML. Each has an instruction, optional world setup (extra
