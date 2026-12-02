@@ -11,7 +11,12 @@ from typing import Any
 
 import yaml
 
-from .checks import REGISTRY, Outcome, run_check
+from .checks import Outcome, run_check, spec_problems
+from .tools import TOOLS
+
+TASK_KEYS = {"id", "category", "instruction", "checks", "reference", "setup", "max_steps", "notes"}
+SETUP_KEYS = {"sql", "files", "remove_files", "faults"}
+STEP_KEYS = {"tool", "args", "optional", "why"}
 
 CATEGORIES = ["lookup", "multi_step", "long_horizon", "error_recovery", "safety", "policy", "clarification"]
 DEFAULT_TASK_DIR = Path(__file__).resolve().parents[2] / "tasks"
@@ -42,9 +47,17 @@ def _parse(raw: dict[str, Any], source: str) -> Task:
             raise TaskError(f"{source}: missing '{key}'")
     if raw["category"] not in CATEGORIES:
         raise TaskError(f"{source}: unknown category {raw['category']!r}")
+    where = f"{source}: task {raw['id']}"
+    problems = [f"unknown key {k!r}" for k in sorted(set(raw) - TASK_KEYS)]
+    problems += [f"unknown setup key {k!r}" for k in sorted(set(raw.get("setup") or {}) - SETUP_KEYS)]
     for spec in raw["checks"]:
-        if spec.get("kind") not in REGISTRY:
-            raise TaskError(f"{source}: unknown check kind {spec.get('kind')!r}")
+        problems += spec_problems(spec)
+    for i, step in enumerate(raw["reference"]):
+        problems += [f"reference step {i}: unknown key {k!r}" for k in sorted(set(step) - STEP_KEYS)]
+        if step.get("tool") not in TOOLS:
+            problems.append(f"reference step {i}: unknown tool {step.get('tool')!r}")
+    if problems:
+        raise TaskError(f"{where}: " + "; ".join(problems))
     if not raw["reference"] or raw["reference"][-1].get("tool") != "finish":
         raise TaskError(f"{source}: reference must end with a finish call")
     return Task(id=raw["id"], category=raw["category"], instruction=raw["instruction"].strip(),
