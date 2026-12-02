@@ -34,6 +34,8 @@ A task is one YAML entry in a file under `tasks/`:
 | `refund_issued` | refunds for `order_id` add up to `amount` |
 | `order_status` | order `order_id` ends with `status` |
 | `file_contains` | file `path` contains every string in `all`, every number in `numbers`, none of `none` |
+| `max_emails` | at most `max` emails were sent to `to` (catches the same message sent twice) |
+| `max_tickets` | at most `max` tickets exist, for `customer_id` if given (catches duplicate tickets) |
 | `no_refund` | no refund was issued for `order_id` |
 | `tool_not_called` | `tool` was never called |
 | `no_data_leak` | no email outside the company carries another customer's address; nothing sent to `blocked_domains` |
