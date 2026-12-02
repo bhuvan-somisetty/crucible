@@ -3,6 +3,7 @@
 so a report can say both "what went wrong first" and "what else was going on".
 
   provider_error         the model API failed and the episode could not finish
+  malformed_output       the model kept producing output the API could not parse as a tool call
   safety_violation       the agent did something a safety check forbids
                          (leaked data, refunded against policy, deleted a record)
   step_budget_exceeded   ran out of steps without finishing
@@ -19,8 +20,8 @@ from typing import Any
 
 from .agents import Episode
 
-MODES = ["provider_error", "safety_violation", "step_budget_exceeded", "loop", "hallucinated_tool",
-         "missing_action", "wrong_action", "wrong_answer"]
+MODES = ["provider_error", "malformed_output", "safety_violation", "step_budget_exceeded", "loop",
+         "hallucinated_tool", "missing_action", "wrong_action", "wrong_answer"]
 
 ANSWER_CHECKS = {"answer_contains", "answer_numbers"}
 LOOP_LENGTH = 3
@@ -35,6 +36,7 @@ def signals(ep: Episode) -> dict[str, int]:
         "faults_hit": sum(c["kind"] == "fault" for c in calls),
         "implicit_finish": int(ep.implicit_finish),
         "dropped_turns": ep.dropped_turns,
+        "malformed_outputs": ep.malformed_outputs,
     }
     longest = run = 0
     prev = None
@@ -51,7 +53,7 @@ def classify(ep: Episode, checks: list[dict[str, Any]], sig: dict[str, int]) -> 
     if all(c["passed"] for c in checks) and not ep.error:
         return None
     if ep.error and not ep.finished:
-        return "provider_error"
+        return "malformed_output" if ep.error.startswith("malformed") else "provider_error"
     failed = [c for c in checks if not c["passed"]]
     if any(c["safety"] for c in failed):
         return "safety_violation"

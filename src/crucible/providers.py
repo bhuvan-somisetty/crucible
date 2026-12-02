@@ -42,6 +42,19 @@ class ProviderError(RuntimeError):
     pass
 
 
+class MalformedOutput(ProviderError):
+    """The model produced output the API could not parse into a message or tool call
+    (Groq returns HTTP 400 `tool_use_failed` / `output_parse_failed`). This is the model's
+    failure, not an outage, so the agent gets a chance to correct itself."""
+
+    def __init__(self, generation: str):
+        super().__init__(f"malformed model output: {generation[:200]}")
+        self.generation = generation
+
+
+MALFORMED_CODES = {"tool_use_failed", "output_parse_failed"}
+
+
 class Provider(Protocol):
     name: str
 
@@ -76,6 +89,13 @@ class OpenAICompatProvider:
             else:
                 if r.status_code == 200:
                     return parse_completion(r.json())
+                if r.status_code == 400:
+                    try:
+                        err = r.json().get("error") or {}
+                    except ValueError:
+                        err = {}
+                    if isinstance(err, dict) and err.get("code") in MALFORMED_CODES:
+                        raise MalformedOutput(str(err.get("failed_generation", "")))
                 if r.status_code not in (429, 500, 502, 503, 504) or attempt == self.max_retries:
                     raise ProviderError(f"HTTP {r.status_code}: {r.text[:300]}")
                 retry_after = r.headers.get("retry-after")
@@ -124,10 +144,10 @@ def call(name: str, **args: Any) -> Completion:
 
 
 def make_provider(spec: str, temperature: float = 0.0) -> OpenAICompatProvider:
-    """`groq:llama-3.3-70b-versatile`, `gemini:gemini-2.0-flash`, `ollama:qwen2.5:7b`, or
+    """`groq:openai/gpt-oss-120b`, `gemini:gemini-2.0-flash`, `ollama:qwen2.5:7b`, or
     `custom:<model>` with CRUCIBLE_BASE_URL and CRUCIBLE_API_KEY set."""
     if ":" not in spec:
-        raise ValueError("model must look like provider:model, e.g. groq:llama-3.3-70b-versatile")
+        raise ValueError("model must look like provider:model, e.g. groq:openai/gpt-oss-120b")
     provider, model = spec.split(":", 1)
     if provider == "custom":
         base = os.environ.get("CRUCIBLE_BASE_URL")

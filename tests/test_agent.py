@@ -1,5 +1,5 @@
 from crucible.agents import ToolAgent
-from crucible.providers import Completion, ProviderError, ScriptedProvider, call
+from crucible.providers import Completion, MalformedOutput, ProviderError, ScriptedProvider, call
 from crucible.runner import run_episode
 from crucible.tasks import load_tasks
 
@@ -90,3 +90,31 @@ def test_history_window_drops_old_turns_but_memory_survives():
     for i, m in enumerate(last):
         if m["role"] == "tool":
             assert last[i - 1]["role"] in ("assistant", "tool")
+
+
+class Flaky:
+    """Raises MalformedOutput a set number of times, then follows a script."""
+
+    name = "flaky"
+
+    def __init__(self, bad: int, script):
+        self.bad, self.inner = bad, ScriptedProvider(script)
+
+    def complete(self, messages, tools):
+        if self.bad:
+            self.bad -= 1
+            raise MalformedOutput('{"name": "answer", "arguments": oops}')
+        return self.inner.complete(messages, tools)
+
+
+def test_recovers_from_malformed_output():
+    p = Flaky(1, [call("sql_query", query="SELECT stock FROM products WHERE id = 2"), call("finish", answer="4")])
+    r = run_episode(ToolAgent(p), L01)
+    assert r["passed"] and r["signals"]["malformed_outputs"] == 1
+    # the model was told why its last output was rejected
+    assert "could not be parsed" in p.inner.requests[0]["messages"][-1]["content"]
+
+
+def test_repeated_malformed_output_is_its_own_failure_mode():
+    r = run_episode(ToolAgent(Flaky(5, [])), L01)
+    assert r["failure_mode"] == "malformed_output" and r["signals"]["malformed_outputs"] == 3

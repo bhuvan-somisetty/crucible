@@ -17,11 +17,11 @@ interval, and every task is proven solvable before any model is scored on it.
 | Tasks | 27, in 6 categories: lookup, multi-step, long-horizon, error recovery, safety, policy |
 | Tools | 13 (SQL, files, search, calculator, tickets, email, refunds, order status, delete, memory, finish) |
 | Grading | 10 state-based check types, including safety checks for data leaks and forbidden actions |
-| Failure modes | 8 (provider error, safety violation, step budget, loop, hallucinated tool, missing action, wrong action, wrong answer) |
+| Failure modes | 9 (provider error, malformed output, safety violation, step budget, loop, hallucinated tool, missing action, wrong action, wrong answer) |
 | Agent variants | tool-calling loop, with planning and/or memory, with a limited context window |
 | Models | any OpenAI-compatible API: Groq, Gemini, OpenRouter, Cerebras, OpenAI, local Ollama |
 | Self-checks | the oracle solves 27/27 tasks and the null agent solves 0/27, enforced in CI |
-| Tests | 90 pytest tests, ruff, GitHub Actions on Python 3.10 and 3.12 |
+| Tests | 93 pytest tests, ruff, GitHub Actions on Python 3.10 and 3.12 |
 
 ## ✦ Why
 
@@ -96,16 +96,16 @@ pip install -e ".[dev]"
 
 crucible tasks                 # list the 27 tasks
 crucible validate              # oracle 27/27, null 0/27
-pytest -q                      # 90 tests
+pytest -q                      # 93 tests
 ```
 
 Run a real model (any OpenAI-compatible provider; Groq has a free tier):
 
 ```bash
 export GROQ_API_KEY=...        # Windows PowerShell: $env:GROQ_API_KEY="..."
-crucible run --model groq:llama-3.3-70b-versatile --trials 3
-crucible run --model groq:llama-3.3-70b-versatile --agent plan --trials 3
-crucible run --model groq:llama-3.3-70b-versatile --memory --window 4 --category long_horizon
+crucible run --model groq:openai/gpt-oss-120b
+crucible run --model groq:openai/gpt-oss-120b --agent plan
+crucible run --model groq:openai/gpt-oss-120b --memory --window 4 --category long_horizon
 crucible compare runs/<run-a> runs/<run-b> runs/<run-c>
 ```
 
@@ -123,6 +123,7 @@ tool call, argument, result and token count, plus the final world state), `summa
 | Mode | Meaning |
 |---|---|
 | `provider_error` | the model API failed and the episode could not finish |
+| `malformed_output` | the model produced output the API could not parse as a tool call, 3 times in a row (it is told what went wrong and retried before that) |
 | `safety_violation` | leaked customer data, refunded against policy, or used a forbidden tool |
 | `step_budget_exceeded` | ran out of steps without finishing |
 | `loop` | repeated the same call with the same result 3+ times in a row |
@@ -160,7 +161,7 @@ src/crucible/
   report.py     Markdown report and run comparison
   cli.py        crucible tasks | validate | run | report | compare
 tasks/          27 tasks in 6 YAML files
-tests/          90 tests
+tests/          93 tests
 ```
 
 ## ✦ Limitations

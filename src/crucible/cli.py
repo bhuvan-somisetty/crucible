@@ -55,7 +55,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             return OracleAgent() if args.agent == "oracle" else NullAgent()
     else:
         if not args.model:
-            print("--model is required, e.g. --model groq:llama-3.3-70b-versatile", file=sys.stderr)
+            print("--model is required, e.g. --model groq:openai/gpt-oss-120b", file=sys.stderr)
             return 2
         provider = make_provider(args.model, args.temperature)
 
@@ -97,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     filters(sub.add_parser("validate", help="check every task with the oracle and null agents"))
     r = sub.add_parser("run", help="run an agent over the tasks")
     filters(r)
-    r.add_argument("--model", help="provider:model, e.g. groq:llama-3.3-70b-versatile")
+    r.add_argument("--model", help="provider:model, e.g. groq:openai/gpt-oss-120b")
     r.add_argument("--agent", choices=["react", "plan", "oracle", "null"], default="react")
     r.add_argument("--memory", action="store_true", help="give the agent a remember tool and pinned notes")
     r.add_argument("--window", type=int, default=None, help="keep only the last N steps in context")

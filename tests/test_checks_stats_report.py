@@ -6,7 +6,7 @@ import pytest
 from crucible.agents import NullAgent, OracleAgent
 from crucible.checks import Outcome, has_number, numbers_in, run_check
 from crucible.cli import main
-from crucible.providers import OpenAICompatProvider, ProviderError, make_provider, parse_completion
+from crucible.providers import MalformedOutput, OpenAICompatProvider, ProviderError, make_provider, parse_completion
 from crucible.report import compare, render, summarize
 from crucible.runner import load_results, run
 from crucible.stats import pass_hat_k, wilson
@@ -69,9 +69,9 @@ def test_cli_run_needs_model(capsys):
 def test_make_provider(monkeypatch):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     with pytest.raises(ValueError, match="GROQ_API_KEY"):
-        make_provider("groq:llama-3.3-70b-versatile")
+        make_provider("groq:openai/gpt-oss-120b")
     monkeypatch.setenv("GROQ_API_KEY", "k")
-    assert make_provider("groq:llama-3.3-70b-versatile").base_url.endswith("/openai/v1")
+    assert make_provider("groq:openai/gpt-oss-120b").base_url.endswith("/openai/v1")
     with pytest.raises(ValueError):
         make_provider("nonsense")
 
@@ -104,3 +104,11 @@ def test_provider_gives_up_on_client_errors():
 def test_parse_completion_rejects_garbage():
     with pytest.raises(ProviderError):
         parse_completion({"error": "nope"})
+
+
+def test_provider_maps_groq_parse_failures_to_malformed_output():
+    body = {"error": {"code": "tool_use_failed", "message": "Failed to parse tool call arguments as JSON",
+                      "failed_generation": '{"name": "answer", "arguments": We have 4}'}}
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(400, json=body)))
+    with pytest.raises(MalformedOutput, match="answer"):
+        OpenAICompatProvider("https://x.test/v1", "m", client=client).complete([], None)
