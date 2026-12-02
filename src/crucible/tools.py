@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 import json
+import math
 import operator
 import re
 from collections.abc import Callable
@@ -118,8 +119,11 @@ def calculator(world: World, expression: str) -> float:
         value = _eval(ast.parse(expression, mode="eval"))
     except ToolError:
         raise
-    except (SyntaxError, ZeroDivisionError) as e:
+    except (SyntaxError, ValueError, ZeroDivisionError, OverflowError, RecursionError) as e:
+        # Python 3.10 raises ValueError (not SyntaxError) for text with a null byte
         raise ToolError(f"cannot evaluate: {e}") from None
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ToolError("the result is too large to represent")
     return round(value, 6)
 
 
