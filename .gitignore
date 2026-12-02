@@ -9,3 +9,6 @@ dist/
 runs/
 .env
 site/
+.coverage
+.mypy_cache/
+.hypothesis/
