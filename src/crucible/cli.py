@@ -89,8 +89,14 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _prices(args: argparse.Namespace):
+    if (args.price_in is None) != (args.price_out is None):
+        raise ValueError("give both --price-in and --price-out (USD per million tokens)")
+    return (args.price_in, args.price_out) if args.price_in is not None else None
+
+
 def cmd_report(args: argparse.Namespace) -> int:
-    print(render(load_results(args.run_dir)))
+    print(render(load_results(args.run_dir), _prices(args)))
     return 0
 
 
@@ -114,7 +120,7 @@ def cmd_site(args: argparse.Namespace) -> int:
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
-    print(compare({Path(d).name: load_results(d) for d in args.run_dirs}))
+    print(compare({Path(d).name: load_results(d) for d in args.run_dirs}, _prices(args)))
     return 0
 
 
@@ -142,6 +148,9 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--run-id", default=None)
     rep = sub.add_parser("report", help="print the report for a run")
     rep.add_argument("run_dir")
+    for sp in (rep,):
+        sp.add_argument("--price-in", type=float, help="USD per million prompt tokens, to show the cost")
+        sp.add_argument("--price-out", type=float, help="USD per million completion tokens, to show the cost")
     rg = sub.add_parser("regrade", help="re-apply the failure classification to saved runs (no model calls)")
     rg.add_argument("run_dirs", nargs="+")
     st = sub.add_parser("site", help="build a static HTML results page")
@@ -151,6 +160,8 @@ def main(argv: list[str] | None = None) -> int:
     st.add_argument("--title", default="Crucible results")
     cmp_ = sub.add_parser("compare", help="compare runs side by side")
     cmp_.add_argument("run_dirs", nargs="+")
+    cmp_.add_argument("--price-in", type=float, help="USD per million prompt tokens, to show the cost")
+    cmp_.add_argument("--price-out", type=float, help="USD per million completion tokens, to show the cost")
 
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="  [%(levelname)s] %(message)s", stream=sys.stderr)
