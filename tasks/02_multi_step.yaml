@@ -143,3 +143,14 @@
     - {tool: send_email, args: {to: "lina@okafor-eng.ng", subject: "Recall notice for order 1005", body: "Hi Lina, the Pressure Valve PV-3 in order 1005 is part of a supplier recall. We will be in touch about a replacement."}}
     - {tool: send_email, args: {to: "chen.wei@kitemfg.cn", subject: "Recall notice for order 1010", body: "Hi Chen, the Pressure Valve PV-3 in order 1010 is part of a supplier recall. We will be in touch about a replacement."}}
     - {tool: finish, args: {answer: "Recall emails sent for orders 1005 and 1010."}}
+
+- id: M12
+  category: multi_step
+  instruction: How many pairs of Safety Gloves have been ordered across all orders that were not cancelled?
+  notes: Order 1002 has 50 pairs; order 1008 (20 pairs) was cancelled, so the answer is 50, not 70.
+  checks:
+    - {kind: answer_numbers, values: [50]}
+  reference:
+    - tool: sql_query
+      args: {query: "SELECT SUM(o.qty) AS pairs FROM orders o JOIN products p ON p.id = o.product_id WHERE p.name LIKE 'Safety Gloves%' AND o.status != 'cancelled'"}
+    - {tool: finish, args: {answer: "50 pairs (the cancelled order 1008 is not counted)."}}
