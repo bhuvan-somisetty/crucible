@@ -15,6 +15,13 @@ def test_site_shows_every_run_and_task(tmp_path):
     assert "L01" in page and "S01" in page and "missing_action" in page
 
 
+def test_site_has_tab_icon_and_highlighted_title(tmp_path):
+    results, _ = run(OracleAgent, load_tasks(ids=["L01"]), out_dir=tmp_path, run_id="r")
+    page = render_site({"r": results}, title="Crucible results")
+    assert 'rel="icon"' in page and "Crucible <mark>results</mark>" in page
+    assert "<mark>" not in render_site({"r": results}, title="Crucible")
+
+
 def test_site_escapes_text_from_runs(tmp_path):
     results, _ = run(OracleAgent, load_tasks(ids=["L01"]), out_dir=tmp_path, run_id="r")
     results[0]["agent"] = "<img src=x onerror=alert(1)>"
