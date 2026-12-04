@@ -8,6 +8,8 @@ All notable changes to Crucible. Versions follow [Semantic Versioning](https://s
 - Results page redesign: deep blue, warm cream and electric yellow (gray, silver and yellow in dark mode),
   condensed display headlines, mono numbers, a confidence-interval bar on each run card, pass/fail chips,
   and a tab icon.
+- Results page opens with a short logo intro (CSS only, skipped when reduced motion is on) and shows the logo
+  in the header.
 
 ### In progress
 - Planning and memory comparison runs on gpt-oss-120b, paused by the Groq free-tier daily token limit.
