@@ -26,6 +26,14 @@ ICON = ("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0
         "<path d='M43.3 20.7A16 16 0 1 0 43.3 43.3' fill='none' stroke='%23f5e500' stroke-width='9'"
         " stroke-linecap='round'/></svg>")
 
+
+
+def _mark() -> str:
+    return ('<svg class="mark" viewBox="0 0 64 64" aria-hidden="true">'
+            '<rect x="1" y="1" width="62" height="62" rx="14"/>'
+            '<path d="M43.3 20.7A16 16 0 1 0 43.3 43.3" pathLength="1"/></svg>')
+
+
 CSS = """
 :root { --bg:#fff0d5; --panel:#fff8eb; --ink:#0b2238; --muted:#5e5648; --line:#ead8b6;
         --brand:#07518a; --brand-deep:#043760; --glow:#1b7cc6; --cream:#fff0d5;
@@ -53,7 +61,27 @@ code, .mono { font-family:var(--mono); }
                mix-blend-mode:overlay; background-image:GRAIN; }
 .hero > .wrap { position:relative; z-index:1; }
 .nav { display:flex; align-items:center; justify-content:space-between; padding:22px 0; }
-.brand { font:700 18px/1 var(--sans); letter-spacing:-.01em; }
+.brand { display:inline-flex; align-items:center; gap:10px; font:700 18px/1 var(--sans); letter-spacing:-.01em; }
+.mark { display:block; width:28px; height:28px; }
+.mark rect { fill:var(--brand-deep); stroke:rgba(255,240,213,.22); stroke-width:2; }
+.mark path { fill:none; stroke:var(--accent); stroke-width:9; stroke-linecap:round; }
+
+.intro { position:fixed; inset:0; z-index:50; display:grid; place-items:center; pointer-events:none;
+         border-bottom:4px solid var(--accent);
+         background:radial-gradient(80% 70% at 50% 40%, var(--glow) 0%, transparent 70%), var(--brand);
+         animation:intro-out .8s cubic-bezier(.7,0,.25,1) 2.3s forwards; }
+.intro::after { content:""; position:absolute; inset:0; opacity:.16; mix-blend-mode:overlay; background-image:GRAIN; }
+.intro-in { position:relative; z-index:1; display:flex; align-items:center; gap:clamp(14px,3vw,28px); }
+.intro .mark { width:clamp(64px,12vw,112px); height:auto; opacity:0; transform:scale(.86);
+               animation:intro-mark .7s ease-out .15s forwards; }
+.intro .mark path { stroke-dasharray:1; stroke-dashoffset:1; animation:intro-draw .9s ease-out .45s forwards; }
+.intro .word { font:400 clamp(52px,12vw,132px)/1 var(--display); color:var(--cream); letter-spacing:.01em;
+               text-transform:uppercase;
+               clip-path:inset(0 100% 0 0); animation:intro-word .8s ease-out 1.05s forwards; }
+@keyframes intro-mark { to { opacity:1; transform:none; } }
+@keyframes intro-draw { to { stroke-dashoffset:0; } }
+@keyframes intro-word { to { clip-path:inset(0 0 0 0); } }
+@keyframes intro-out { to { transform:translateY(-100%); visibility:hidden; } }
 .pill { display:inline-flex; align-items:center; gap:8px; background:var(--accent); color:var(--on-accent);
         font:600 14px/1 var(--sans); padding:11px 18px; border-radius:999px; text-decoration:none;
         transition:transform .25s ease-out; }
@@ -113,7 +141,7 @@ td.id { font:600 14px/1 var(--mono); }
 footer { margin:72px 0 0; padding:28px 0 40px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
 footer p { max-width:70ch; margin:0; }
 @media (max-width:560px) { .big { font-size:76px; } .card { padding:20px; } th, td { padding:11px 14px; } }
-@media (prefers-reduced-motion: reduce) { .pill { transition:none; } }
+@media (prefers-reduced-motion: reduce) { .pill { transition:none; } .intro { display:none; } }
 """.replace("GRAIN", GRAIN)
 
 
@@ -233,8 +261,9 @@ def render_site(runs: dict[str, list[dict[str, Any]]], title: str = "Crucible re
 <link rel="stylesheet" href="{FONTS}">
 <style>{CSS}</style></head>
 <body>
+<div class="intro" aria-hidden="true"><div class="intro-in">{_mark()}<span class="word">Crucible</span></div></div>
 <header class="hero"><div class="wrap">
-<nav class="nav"><span class="brand">Crucible</span>
+<nav class="nav"><span class="brand">{_mark()}Crucible</span>
 <a class="pill" href="{_e(repo_url)}">View on GitHub &rarr;</a></nav>
 <p class="tags">tool-using agents / real multi-step jobs / graded on final state</p>
 <h1>{_title(title)}</h1>
