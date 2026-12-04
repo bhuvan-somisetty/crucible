@@ -19,6 +19,7 @@ def test_site_has_tab_icon_and_highlighted_title(tmp_path):
     results, _ = run(OracleAgent, load_tasks(ids=["L01"]), out_dir=tmp_path, run_id="r")
     page = render_site({"r": results}, title="Crucible results")
     assert 'rel="icon"' in page and "Crucible <mark>results</mark>" in page
+    assert 'class="intro" aria-hidden="true"' in page and "prefers-reduced-motion" in page
     assert "<mark>" not in render_site({"r": results}, title="Crucible")
 
 
