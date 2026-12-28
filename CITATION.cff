@@ -1,11 +1,28 @@
 cff-version: 1.2.0
 message: If you use Crucible in your work, please cite it as below.
+type: software
 title: "Crucible: an evaluation harness for tool-using LLM agents"
+abstract: >-
+  Crucible checks whether an LLM agent that uses tools actually does the job correctly
+  and safely. It runs the agent on 47 multi-step tasks in 7 categories inside a sandboxed
+  pretend company (customer database, policies, support inbox, tickets, email and refunds),
+  grades the final state of that company instead of the agent's words, flags safety and
+  policy violations, gives every failure one of 9 reasons, and reports each score with a
+  confidence interval. It works with any OpenAI-compatible model API.
 authors:
   - family-names: Somisetty
     given-names: Bhuvan
-repository-code: https://github.com/bhuvan-somisetty/crucible
-url: https://bhuvan-somisetty.github.io/crucible/
+    orcid: "https://orcid.org/0009-0003-1932-1277"
+    affiliation: Polaris School of Technology
+repository-code: "https://github.com/bhuvan-somisetty/crucible"
+url: "https://bhuvan-somisetty.github.io/crucible/"
 license: MIT
-version: 0.3.0
-date-released: 2026-12-02
+keywords:
+  - llm
+  - ai agents
+  - evaluation
+  - benchmark
+  - ai safety
+  - tool calling
+version: 0.3.1
+date-released: "2026-12-28"
