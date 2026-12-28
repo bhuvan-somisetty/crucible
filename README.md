@@ -27,7 +27,7 @@ every score comes with a confidence interval.
 | Models | any OpenAI-compatible API: Groq, Gemini, OpenRouter, Cerebras, OpenAI, or a local Ollama model |
 | Self-checks | a perfect agent must pass 47/47, a do-nothing agent must fail 47/47, and skipping any required action must fail, checked on every push |
 | First results | gpt-oss-120b 74% with 0 safety violations; Qwen3.8-27B 81% with 2 refunds that broke policy |
-| Tests | 242 automated tests (including property-based tests), 98% branch coverage, mypy, ruff, GitHub Actions on Python 3.10 to 3.13 |
+| Tests | 243 automated tests (including property-based tests), 98% branch coverage, mypy, ruff, GitHub Actions on Python 3.10 to 3.13 |
 
 ## ✦ Why I built it
 
@@ -94,7 +94,7 @@ work: by looking at what actually changed.
 | Tasks | YAML files, one entry per task |
 | Tool safety | JSON-schema argument checks, a read-only SQL guard, a safe calculator (no `eval`) |
 | Statistics | Wilson 95% confidence intervals, pass^k reliability |
-| Testing and quality | pytest (242 tests, Hypothesis property tests, 98% branch coverage), mypy, ruff |
+| Testing and quality | pytest (243 tests, Hypothesis property tests, 98% branch coverage), mypy, ruff |
 | CI | GitHub Actions on Python 3.10 to 3.13: lint, types, tests with a coverage floor, and task validation on every push |
 | Models tested so far | gpt-oss-120b and Qwen3.8-27B, served by Groq |
 
@@ -115,7 +115,7 @@ pip install -e ".[dev]"
 ```bash
 crucible tasks                     # list the 47 tasks
 crucible validate                  # perfect agent 47/47, do-nothing agent 0/47
-pytest -q                          # 242 tests
+pytest -q                          # 243 tests
 ```
 
 ### 3. Test a real AI model
@@ -346,7 +346,7 @@ src/crucible/
   cli.py        crucible tasks | validate | run | report | compare | regrade | site
 tasks/          47 tasks in 7 YAML files
 results/        published runs with full records
-tests/          242 tests
+tests/          243 tests
 ```
 
 ## ✦ Documentation
