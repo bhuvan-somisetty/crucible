@@ -12,6 +12,7 @@ every score comes with a confidence interval.
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 [![Release](https://img.shields.io/github/v/release/bhuvan-somisetty/crucible)](https://github.com/bhuvan-somisetty/crucible/releases)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25716094-blue)](https://doi.org/10.5281/zenodo.25716094)
 
 **Live results page:** https://bhuvan-somisetty.github.io/crucible/
 
