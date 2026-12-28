@@ -4,15 +4,20 @@ All notable changes to Crucible. Versions follow [Semantic Versioning](https://s
 
 ## [Unreleased]
 
+### In progress
+- Planning and memory comparison runs on gpt-oss-120b, paused by the Groq free-tier daily token limit.
+
+## [0.3.1] - 2026-12-28
+
+### Added
+- Author ORCID, affiliation, abstract and keywords in `CITATION.cff`, so each release can be archived and cited with a DOI.
+
 ### Changed
 - Results page redesign: deep blue, warm cream and electric yellow (gray, silver and yellow in dark mode),
   condensed display headlines, mono numbers, a confidence-interval bar on each run card, pass/fail chips,
   and a tab icon.
 - Results page opens with a short logo intro (CSS only, skipped when reduced motion is on) and shows the logo
   in the header.
-
-### In progress
-- Planning and memory comparison runs on gpt-oss-120b, paused by the Groq free-tier daily token limit.
 
 ## [0.3.0] - 2026-12-02
 
