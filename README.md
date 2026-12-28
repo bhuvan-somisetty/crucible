@@ -357,7 +357,7 @@ tests/          243 tests
 | [Reading results](docs/reading-results.md) | what the pass rate, intervals, failure modes and signals mean, and where to look in a run |
 | [Writing tasks](docs/writing-tasks.md) | the task format, every check kind, and the rules a task must pass |
 | [Contributing](CONTRIBUTING.md) | setting up, the checks to run before a pull request |
-| [Changelog](CHANGELOG.md) | what changed in each release (latest: [v0.3.0](https://github.com/bhuvan-somisetty/crucible/releases/tag/v0.3.0)) |
+| [Changelog](CHANGELOG.md) | what changed in each release (latest: [v0.3.1](https://github.com/bhuvan-somisetty/crucible/releases/tag/v0.3.1)) |
 
 ## ✦ Limitations and next steps
 
